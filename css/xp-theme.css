@@ -1,0 +1,162 @@
+/* ==========================================================================
+   xp-theme.css — design tokens and reusable controls.
+   Original CSS (no third-party theme), inspired by early-2000s desktops.
+   ========================================================================== */
+
+:root {
+  --font-ui: Tahoma, Verdana, "Segoe UI", system-ui, sans-serif;
+  --font-title: "Trebuchet MS", Tahoma, var(--font-ui);
+  --font-mono: "Lucida Console", "Courier New", ui-monospace, monospace;
+  --fs-ui: 12px;
+
+  --taskbar-h: 34px;
+
+  --c-face: #ece9d8;
+  --c-face-light: #f7f6f0;
+  --c-line: #d6d0bd;
+  --c-text: #000;
+  --c-muted: #5d5d5d;
+  --c-link: #0033cc;
+  --c-select: #316ac5;
+  --c-heading: #0a246a;
+
+  --c-frame: #0842d0;
+  --c-frame-inactive: #7c99de;
+  --g-title: linear-gradient(180deg, #4b95ff 0%, #0e63f0 9%, #0758e6 30%, #0a5ae9 70%, #0d64f5 88%, #0049cf 100%);
+  --g-title-inactive: linear-gradient(180deg, #a4bdf5 0%, #7b9cea 12%, #7495e6 60%, #7d9eec 90%, #6f8edd 100%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+  font: var(--fs-ui)/1.4 var(--font-ui);
+  color: var(--c-text);
+  background: #3a6ea5;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+img, video { max-width: 100%; }
+a { color: var(--c-link); }
+p { margin: 0 0 .6em; }
+
+:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.muted { color: var(--c-muted); }
+
+/* ---------------------------------------------------------------- buttons -- */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 75px; min-height: 24px; padding: 3px 12px;
+  border: 1px solid #003c74; border-radius: 3px;
+  background: linear-gradient(180deg, #fff 0%, #f3f2ec 60%, #e6e3d8 88%, #d6d0c5 100%);
+  color: #000; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.btn:hover {
+  box-shadow: inset -1px 1px #fff0cf, inset 1px 2px #fdd889, inset -2px 2px #fbc761, inset 2px -2px #e5a01a;
+}
+.btn:active { background: linear-gradient(180deg, #cdcac3, #e3e3db 10%, #f3f3ef); }
+.btn:focus-visible {
+  outline: 1px dotted #000; outline-offset: -4px;
+  box-shadow: inset -1px 1px #cee7ff, inset 1px 2px #98b8ea, inset -2px 2px #bcd4f6, inset 2px -2px #89ade4;
+}
+.btn-primary { font-weight: bold; }
+.btn[disabled], .btn[aria-disabled="true"] { color: #aca899; cursor: default; box-shadow: none; }
+
+.link-button {
+  padding: 0; border: 0; background: none;
+  color: var(--c-link); text-decoration: underline; cursor: pointer; text-align: left;
+}
+
+/* ---------------------------------------------------------------- progress -- */
+
+.xp-progress {
+  position: relative; width: 100%; max-width: 260px; height: 16px; padding: 2px;
+  border: 1px solid #686868; border-radius: 3px; background: #fff; overflow: hidden;
+}
+.xp-progress-bar {
+  width: 0; height: 100%;
+  /* green blocks with white gaps */
+  background:
+    repeating-linear-gradient(90deg, transparent 0 8px, #fff 8px 10px),
+    linear-gradient(180deg, #acedad 0%, #7be47d 20%, #4cda50 40%, #2ed330 50%, #42d845 65%, #76e275 85%, #8fe791 100%);
+  transition: width .2s;
+}
+.xp-progress.is-indeterminate .xp-progress-bar {
+  width: 30%;
+  animation: xp-marquee 1.6s linear infinite;
+}
+@keyframes xp-marquee {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(340%); }
+}
+
+/* --------------------------------------------------------------- chips etc -- */
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+  display: inline-block; padding: 1px 8px;
+  border: 1px solid #9db9eb; border-radius: 10px; background: #eef3fc;
+  font-size: 11px; white-space: nowrap;
+}
+
+fieldset.group {
+  margin: 0 0 10px; padding: 6px 10px 10px;
+  border: 1px solid #d0d0bf; border-radius: 4px;
+}
+fieldset.group legend { padding: 0 4px; color: #0046d5; }
+
+kbd {
+  display: inline-block; min-width: 20px; margin: 1px 2px; padding: 0 5px;
+  border: 1px solid #8f8f8f; border-radius: 3px; background: #fff;
+  box-shadow: inset 0 -2px #d4d4d4; font: 11px/18px var(--font-ui); text-align: center;
+}
+
+/* ------------------------------------------------------------------- menus -- */
+
+.menu-bar {
+  flex: none; position: relative; z-index: 5;
+  display: flex; padding: 1px 2px;
+  background: var(--c-face); border-bottom: 1px solid var(--c-line);
+}
+.menu-wrap { position: relative; }
+.menu-top { padding: 3px 8px; border: 0; background: none; cursor: default; }
+.menu-top:hover, .menu-top:focus-visible, .menu-wrap.open > .menu-top {
+  background: var(--c-select); color: #fff; outline: none;
+}
+.menu-dropdown {
+  display: none; position: absolute; top: 100%; left: 0; z-index: 20;
+  min-width: 180px; padding: 2px;
+  background: #fff; border: 1px solid #aca899; box-shadow: 2px 2px 3px rgba(0, 0, 0, .35);
+}
+.menu-wrap.open > .menu-dropdown { display: block; }
+.menu-item {
+  display: block; width: 100%; padding: 4px 20px;
+  border: 0; background: none; text-align: left; white-space: nowrap; cursor: default;
+}
+.menu-item:hover, .menu-item:focus-visible { background: var(--c-select); color: #fff; outline: none; }
+.menu-sep { height: 1px; margin: 3px 1px; background: #aca899; }
+
+/* ---------------------------------------------------------- reduced motion -- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  /* keep a static, visible bar instead of a frozen off-screen one */
+  .xp-progress.is-indeterminate .xp-progress-bar { width: 100%; transform: none; opacity: .6; }
+}

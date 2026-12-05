@@ -1,0 +1,26 @@
+{
+  "generatedAt": null,
+  "user": "jessicalopesvs",
+  "repos": [
+    {
+      "name": "job-seek-game",
+      "description": "Help Jessica Get a Job — a pixel-art platformer built with Phaser 3 and Vite.",
+      "languages": ["JavaScript"],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/job-seek-game",
+      "homepage": "https://jessicalopesvs.github.io/job-seek-game/",
+      "featured": true,
+      "updatedAt": null
+    },
+    {
+      "name": "portfolio",
+      "description": "This site: a desktop from the 2000s in vanilla JavaScript.",
+      "languages": ["JavaScript", "CSS", "HTML"],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/portfolio",
+      "homepage": "https://jessicalopesvs.github.io/portfolio/",
+      "featured": true,
+      "updatedAt": null
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Original wallpaper for this project: sky gradient, soft clouds, two rolling hills. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a56c4"/>
+      <stop offset=".42" stop-color="#4f93ea"/>
+      <stop offset=".72" stop-color="#9fcbff"/>
+      <stop offset="1" stop-color="#e3f2ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".82" cy=".12" r=".45">
+      <stop offset="0" stop-color="#fff8dc" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#fff8dc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fb43a"/>
+      <stop offset="1" stop-color="#2e7a1c"/>
+    </linearGradient>
+    <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ad94f"/>
+      <stop offset=".45" stop-color="#53ae2b"/>
+      <stop offset="1" stop-color="#2b7516"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+
+  <g fill="#fff" filter="url(#soft)" opacity=".8">
+    <ellipse cx="260" cy="210" rx="190" ry="42"/>
+    <ellipse cx="380" cy="185" rx="120" ry="36"/>
+    <ellipse cx="980" cy="140" rx="230" ry="40"/>
+    <ellipse cx="1120" cy="120" rx="140" ry="34"/>
+    <ellipse cx="640" cy="360" rx="160" ry="28"/>
+    <ellipse cx="1380" cy="330" rx="170" ry="30"/>
+  </g>
+
+  <path d="M0 700 C 240 610 520 580 820 640 S 1360 690 1600 620 V1000 H0 Z" fill="url(#hillBack)"/>
+  <path d="M0 830 C 300 700 640 660 960 730 S 1400 860 1600 790 V1000 H0 Z" fill="url(#hillFront)"/>
+  <path d="M0 830 C 300 700 640 660 960 730 S 1400 860 1600 790" fill="none" stroke="#b6f07c" stroke-opacity=".55" stroke-width="5"/>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "user": "jessicalopesvs",
+  "featured": ["job-seek-game", "portfolio"],
+  "exclude": [],
+  "includeForks": false,
+  "includeArchived": false,
+  "max": 30
+}

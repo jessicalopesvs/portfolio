@@ -1,0 +1,29 @@
+{
+  "emptyMessage": "These files are load-bearing. Each one taught me something, so they stay.",
+  "restoreMessage": "Some things are better left in the bin.",
+  "files": [
+    {
+      "name": "rejection_email_final_v3.txt",
+      "type": "txt",
+      "size": "2 KB",
+      "deleted": "every Monday",
+      "content": "From: no-reply@company.example\nSubject: Re: Your application\n\nDear Jéssica,\n\nThank you for your interest in the role. After careful consideration,\nwe have decided to move forward with candidates whose experience\nmore closely matches our current needs.\n\nWe will keep your CV on file.\n\nKind regards,\nThe Hiring Team\n\n------------------------------------------------------------\nNote to self: this is just level 1.\nRespawn. Jump higher. Read the job ad again. Apply.\n"
+    },
+    {
+      "name": "imposter_syndrome.exe",
+      "type": "exe",
+      "size": "∞ KB",
+      "deleted": "daily",
+      "icon": "error",
+      "message": "imposter_syndrome.exe has stopped working.\n\nGood. It never shipped anything useful anyway."
+    },
+    {
+      "name": "portfolio_v1_comic_sans.zip",
+      "type": "zip",
+      "size": "13 MB",
+      "deleted": "for everyone's sake",
+      "icon": "warning",
+      "message": "This archive contains a portfolio set entirely in Comic Sans with a MIDI soundtrack.\n\nIt has been archived for historical research only."
+    }
+  ]
+}

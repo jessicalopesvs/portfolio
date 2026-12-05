@@ -1,0 +1,36 @@
+{
+  "updated": "December 2026",
+  "summary": "TODO — two or three lines: who you are, what you build, and what kind of role you are looking for in Dublin.",
+  "experience": [
+    {
+      "role": "TODO Job title",
+      "company": "Company",
+      "location": "City",
+      "start": "2024",
+      "end": "Present",
+      "bullets": [
+        "TODO — what you built, for whom, and the result (numbers help).",
+        "TODO — a second achievement."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Help Jessica Get a Job",
+      "url": "https://github.com/jessicalopesvs/job-seek-game",
+      "description": "2D pixel-art platformer built with Phaser 3 and Vite, tested with Vitest. Playable on this site."
+    },
+    {
+      "name": "This portfolio",
+      "url": "https://github.com/jessicalopesvs/portfolio",
+      "description": "A desktop from the 2000s in vanilla JavaScript: custom window manager, deep links, keyboard accessible, content driven by JSON, GitHub Actions for deploys and repo sync."
+    }
+  ],
+  "skills": {
+    "Languages": ["JavaScript", "HTML", "CSS"],
+    "Frameworks & tools": ["Phaser 3", "Vite", "Vitest", "Git", "GitHub Actions"]
+  },
+  "education": [
+    { "degree": "TODO Degree / course", "school": "Institution", "start": "", "end": "" }
+  ]
+}

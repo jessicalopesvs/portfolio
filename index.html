@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jéssica Lopes — Software Developer · Portfolio</title>
+  <meta name="description" content="Portfolio of Jéssica Lopes, software developer in Dublin. CV, projects, articles and a playable pixel-art game: Help Jessica Get a Job.">
+  <meta name="theme-color" content="#245edb">
+  <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml">
+
+  <!-- Open Graph / social preview. TODO: replace the URLs with your final domain (absolute URLs are required by most crawlers). -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Jéssica Lopes — Software Developer">
+  <meta property="og:description" content="A desktop from the 2000s with my CV, projects and a game about getting a job. Recruiter? My CV is one click away.">
+  <meta property="og:url" content="https://jessicalopesvs.github.io/portfolio/">
+  <meta property="og:image" content="https://jessicalopesvs.github.io/portfolio/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Tell CSS that JS is running as early as possible (hides the static fallback). -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="stylesheet" href="./css/xp-theme.css">
+  <link rel="stylesheet" href="./css/desktop.css">
+  <link rel="stylesheet" href="./css/windows.css">
+  <link rel="stylesheet" href="./css/crt.css">
+</head>
+<body>
+  <!--
+    Static fallback: shown without JavaScript and read by crawlers.
+    Keep it in sync with data/profile.json.
+  -->
+  <main id="fallback" class="fallback">
+    <h1>Jéssica Lopes</h1>
+    <p class="fallback-role">Software Developer · Dublin, Ireland</p>
+    <p>This site is an interactive desktop from the early 2000s with my CV, projects and a playable game. It needs JavaScript; the essentials are below.</p>
+    <ul>
+      <li><a href="./assets/cv.pdf">Download my CV (PDF)</a></li>
+      <li><a href="https://github.com/jessicalopesvs">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/REPLACE_ME/">LinkedIn</a></li>
+      <li><a href="https://jessicalopesvs.github.io/job-seek-game/">Play “Help Jessica Get a Job”</a></li>
+    </ul>
+  </main>
+  <noscript>
+    <p class="noscript-note">JavaScript is disabled, so you are seeing the simple version of this page.</p>
+  </noscript>
+
+  <!-- Boot screen (first visit only, max 1.5 s, skippable). -->
+  <div id="boot" class="boot" hidden>
+    <div class="boot-logo">
+      <img src="./assets/icons/start.svg" alt="" width="64" height="64">
+      <div>
+        <p class="boot-name">Jéssica&nbsp;Lopes</p>
+        <p class="boot-edition">Developer Edition</p>
+      </div>
+    </div>
+    <div class="xp-progress is-indeterminate boot-bar" role="progressbar" aria-label="Starting up">
+      <div class="xp-progress-bar"></div>
+    </div>
+    <button type="button" class="btn boot-skip">Skip</button>
+    <p class="boot-foot">Portfolio · original artwork, no affiliation with any operating system</p>
+  </div>
+
+  <div id="desktop" class="desktop" aria-label="Desktop">
+    <ul id="desktop-icons" class="desktop-icons" aria-label="Programs"></ul>
+    <div id="windows" class="windows-layer"></div>
+  </div>
+
+  <div id="start-menu" class="start-menu" hidden></div>
+
+  <footer id="taskbar" class="taskbar">
+    <button id="start-button" class="start-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="start-menu">
+      <img src="./assets/icons/start.svg" alt="" width="22" height="22">
+      <span>start</span>
+    </button>
+    <div id="taskbar-buttons" class="taskbar-buttons" role="toolbar" aria-label="Open windows"></div>
+    <div class="tray">
+      <button id="tray-cv" class="tray-btn" type="button" aria-label="Open my CV" title="Open my CV">
+        <img src="./assets/icons/briefcase.svg" alt="" width="16" height="16">
+      </button>
+      <time id="clock" class="clock"></time>
+    </div>
+  </footer>
+
+  <div id="sr-live" class="sr-only" aria-live="polite"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

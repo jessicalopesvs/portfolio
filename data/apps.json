@@ -1,0 +1,41 @@
+{
+  "apps": [
+    {
+      "id": "game",
+      "aliases": ["play", "job"],
+      "title": "Help Jessica Get a Job",
+      "shortTitle": "Help Jessica…",
+      "desktopTitle": "Help Jessica Get a Job",
+      "icon": "assets/icons/game.svg",
+      "module": "game",
+      "url": "https://jessicalopesvs.github.io/job-seek-game/",
+      "previewVideo": "assets/game-preview.webm",
+      "previewPoster": "assets/game-preview.png",
+      "mobileBlurb": "A pixel-art platformer about job hunting, built with Phaser 3 and Vite. It needs a keyboard, so it shines on a laptop or desktop.",
+      "controls": [
+        { "keys": ["A", "D", "←", "→"], "action": "Walk" },
+        { "keys": ["Space"], "action": "Jump" },
+        { "keys": ["J"], "action": "Shoot" },
+        { "keys": ["K"], "action": "Special" },
+        { "keys": ["L"], "action": "Dash" },
+        { "keys": ["Esc", "P"], "action": "Pause" }
+      ],
+      "about": {
+        "paragraphs": [
+          "A 2D platformer about the very real boss fight of looking for a developer job.",
+          "Built with Phaser 3 and Vite, tested with Vitest, with hand-made pixel art at a native resolution of 480×270 scaled up with Phaser's FIT mode."
+        ],
+        "stack": ["Phaser 3", "Vite", "Vitest", "Pixel art", "JavaScript"],
+        "repo": "https://github.com/jessicalopesvs/job-seek-game"
+      }
+    },
+    { "id": "cv", "aliases": ["resume", "curriculum"], "title": "My CV", "icon": "assets/icons/cv.svg", "module": "cv" },
+    { "id": "projects", "aliases": ["git", "repos", "github"], "title": "Git / Projects", "icon": "assets/icons/projects.svg", "module": "projects" },
+    { "id": "articles", "aliases": ["blog", "posts"], "title": "Articles", "icon": "assets/icons/articles.svg", "module": "articles" },
+    { "id": "dashboards", "aliases": ["data", "bi"], "title": "Dashboards", "icon": "assets/icons/dashboards.svg", "module": "dashboards" },
+    { "id": "about", "aliases": ["me", "computer", "my-computer"], "title": "About me", "desktopTitle": "My Computer", "icon": "assets/icons/computer.svg", "module": "about" },
+    { "id": "playlist", "aliases": ["music", "jessamp"], "title": "JessAmp", "desktopTitle": "Playlist", "icon": "assets/icons/playlist.svg", "module": "playlist" },
+    { "id": "contact", "aliases": ["email", "hire"], "title": "Contact", "icon": "assets/icons/contact.svg", "module": "contact" },
+    { "id": "recycle-bin", "aliases": ["trash", "bin"], "title": "Recycle Bin", "icon": "assets/icons/recycle-bin.svg", "module": "recycle-bin", "startMenu": false }
+  ]
+}

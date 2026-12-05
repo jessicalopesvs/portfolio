@@ -1,0 +1,32 @@
+{
+  "intro": "Public, interactive dashboards. Click one to open the live version.",
+  "dashboards": [
+    {
+      "id": "example-powerbi",
+      "title": "TODO Power BI dashboard",
+      "tool": "Power BI",
+      "description": "What question it answers and which data it uses.",
+      "thumbnail": "",
+      "embedUrl": "REPLACE_ME — Power BI “Publish to web” embed URL",
+      "link": ""
+    },
+    {
+      "id": "example-tableau",
+      "title": "TODO Tableau Public viz",
+      "tool": "Tableau Public",
+      "description": "What question it answers and which data it uses.",
+      "thumbnail": "",
+      "embedUrl": "REPLACE_ME — https://public.tableau.com/views/<Workbook>/<Sheet>?:showVizHome=no&:embed=true",
+      "link": ""
+    },
+    {
+      "id": "example-looker",
+      "title": "TODO Looker Studio report",
+      "tool": "Looker Studio",
+      "description": "What question it answers and which data it uses.",
+      "thumbnail": "",
+      "embedUrl": "REPLACE_ME — https://lookerstudio.google.com/embed/reporting/<id>/page/<page>",
+      "link": ""
+    }
+  ]
+}

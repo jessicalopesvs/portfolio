@@ -1,0 +1,16 @@
+{
+  "name": "portfolio",
+  "version": "1.0.0",
+  "description": "Interactive early-2000s desktop portfolio for Jéssica Lopes, featuring the game “Help Jessica Get a Job”.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "update-repos": "node scripts/fetch-repos.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

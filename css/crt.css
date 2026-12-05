@@ -1,0 +1,80 @@
+/* ==========================================================================
+   crt.css — subtle "tube monitor" look on the GAME screen only.
+
+   Layers inside .game-stage (between the iframe and the loader / "Click to play"):
+     .game-frame filter  → a little "phosphor" punch (contrast / saturation / brightness)
+     .crt-mask           → RGB slot mask: R/G/B phosphor stripes in staggered
+                           "bricks" (original 12×8 SVG tile, repeated)
+     .crt-sweep          → a thin glowing line sweeping top → bottom
+     ::before            → vignette + rounded "glass" corners
+     ::after             → soft glass glare
+   The overlay is click-through. Only opacity/transform are animated
+   (GPU-composited); no blend modes.
+   Toggled from the game window: Game → CRT effect on/off (saved in localStorage).
+   ========================================================================== */
+
+.crt-overlay { display: none; }
+
+.game-stage.crt-on .crt-overlay {
+  display: block;
+  position: absolute; inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  animation: crt-flicker .15s infinite alternate;
+}
+
+/* 3 — phosphor: slightly punchier image, kept low so the pixel art stays true. */
+.game-stage.crt-on .game-frame {
+  filter: contrast(1.08) saturate(1.15) brightness(1.04);
+}
+
+/* 1 — RGB slot mask. Each 12×8 tile holds two R·G·B triads (1px stripes with
+   black gaps); the left triad breaks on row 7, the right one on row 3, giving
+   the staggered brick pattern of a colour tube. */
+.crt-mask {
+  position: absolute; inset: 0;
+  opacity: .12;
+  image-rendering: pixelated;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' shape-rendering='crispEdges'%3E%3Crect width='12' height='8' fill='%23000'/%3E%3Crect x='0' width='1' height='7' fill='%23f00'/%3E%3Crect x='2' width='1' height='7' fill='%230f0'/%3E%3Crect x='4' width='1' height='7' fill='%2300f'/%3E%3Cg fill='%23f00'%3E%3Crect x='6' width='1' height='3'/%3E%3Crect x='6' y='4' width='1' height='4'/%3E%3C/g%3E%3Cg fill='%230f0'%3E%3Crect x='8' width='1' height='3'/%3E%3Crect x='8' y='4' width='1' height='4'/%3E%3C/g%3E%3Cg fill='%2300f'%3E%3Crect x='10' width='1' height='3'/%3E%3Crect x='10' y='4' width='1' height='4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 12px 8px repeat;
+}
+
+/* 2 — glowing scan line. The wrapper is as tall as the stage, so translateY(%)
+   moves the line across the whole screen with a transform (no layout work). */
+.crt-sweep {
+  position: absolute; inset: 0;
+  transform: translateY(-2%);
+  animation: crt-sweep 20s linear infinite;
+}
+.crt-sweep-line {
+  height: 2px;
+  background: rgba(200, 255, 210, .22);
+  box-shadow: 0 0 10px 2px rgba(150, 255, 170, .28);
+}
+
+/* Vignette + slightly rounded tube corners (the stage background is black). */
+.game-stage.crt-on .crt-overlay::before {
+  content: ""; position: absolute; inset: 0;
+  border-radius: 14px;
+  box-shadow: 0 0 0 40px #000, inset 0 0 90px rgba(0, 0, 0, .35);
+  background: radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, .25) 100%);
+}
+
+/* Glass glare. */
+.game-stage.crt-on .crt-overlay::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, .015) 30%, transparent 45%);
+}
+
+@keyframes crt-flicker {
+  from { opacity: .97; }
+  to { opacity: 1; }
+}
+@keyframes crt-sweep {
+  to { transform: translateY(100%); }
+}
+
+/* No flicker or moving line for people who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .game-stage.crt-on .crt-overlay { animation: none; }
+  .crt-sweep { display: none; }
+}

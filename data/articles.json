@@ -1,0 +1,20 @@
+{
+  "articles": [
+    {
+      "id": "building-the-game",
+      "title": "How I built “Help Jessica Get a Job”",
+      "date": "2026-11-20",
+      "summary": "Phaser 3, Vite, Vitest and a lot of pixels: notes from building a game about job hunting.",
+      "markdown": "data/articles/building-the-game.md",
+      "tags": ["gamedev", "phaser", "javascript"]
+    },
+    {
+      "id": "desktop-portfolio",
+      "title": "Why my portfolio is a desktop from the 2000s",
+      "date": "2026-12-04",
+      "summary": "A playful shell with a serious rule: the CV is never more than one click away.",
+      "markdown": "data/articles/desktop-portfolio.md",
+      "tags": ["frontend", "accessibility", "javascript"]
+    }
+  ]
+}

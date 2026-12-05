@@ -1,0 +1,56 @@
+/**
+ * Dashboards — thumbnail gallery from data/dashboards.json. Opening one loads its
+ * public embed (Power BI / Tableau Public / Looker Studio) in a lazy iframe.
+ */
+import { h, fetchJSON, externalLink, safeUrl, isPlaceholder } from '../utils.js';
+import { createExplorer } from '../lib/explorer.js';
+
+const ROOT = 'C:\\Users\\Jessica\\Dashboards';
+
+export async function open({ wm, app }) {
+  const data = await fetchJSON('data/dashboards.json');
+  const items = data.dashboards ?? [];
+  const ex = createExplorer({ address: ROOT });
+
+  ex.setPane([
+    { title: 'About these', body: h('p', { class: 'ex-pane-text' }, data.intro ?? 'Interactive dashboards. Click one to open the live version.') },
+    { title: 'Tools', body: h('p', { class: 'chips' }, [...new Set(items.map((d) => d.tool))].map((t) => h('span', { class: 'chip' }, t))) },
+  ]);
+
+  const thumb = (d) => (safeUrl(d.thumbnail)
+    ? h('img', { class: 'dash-thumb', src: d.thumbnail, alt: '', loading: 'lazy' })
+    : h('span', { class: 'dash-thumb dash-thumb-empty', 'aria-hidden': 'true' }, d.tool));
+
+  function showGallery() {
+    ex.setBack(null);
+    ex.setAddress(ROOT, 'assets/icons/folder.svg');
+    ex.setContent(h('div', { class: 'dash-grid' }, items.map((d) => h('button', {
+      class: 'dash-card', type: 'button', onClick: () => showDashboard(d),
+    },
+    thumb(d),
+    h('span', { class: 'dash-title' }, d.title),
+    h('span', { class: 'dash-sub' }, [d.tool, d.description].filter(Boolean).join(' · '))))));
+    ex.setStatus(`${items.length} object(s)`);
+  }
+
+  function showDashboard(d) {
+    ex.setBack(showGallery);
+    ex.setAddress(`${ROOT}\\${d.title}`, 'assets/icons/dashboards.svg');
+    const url = !isPlaceholder(d.embedUrl) && safeUrl(d.embedUrl);
+    ex.setContent(h('div', { class: 'dash-view' },
+      h('div', { class: 'dash-view-head' },
+        h('h2', {}, d.title),
+        url && externalLink(d.link ?? d.embedUrl, 'Open in a new tab ↗', { class: 'btn' })),
+      d.description && h('p', {}, d.description),
+      url
+        ? h('iframe', { class: 'dash-frame', src: url, title: `${d.title} (${d.tool})`, loading: 'lazy', allowfullscreen: true })
+        : h('p', { class: 'muted' }, 'Coming soon — this dashboard has not been published yet.')));
+    ex.setStatus(d.title);
+  }
+
+  showGallery();
+  return wm.create({
+    id: app.id, appId: app.id, title: app.title, icon: app.icon, content: ex.root,
+    width: app.width ?? 880, height: app.height ?? 600,
+  });
+}

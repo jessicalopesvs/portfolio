@@ -1,0 +1,20 @@
+{
+  "name": "Jéssica Lopes",
+  "role": "Software Developer",
+  "location": "Dublin, Ireland",
+  "availability": "Open to developer roles in Dublin and remote within Ireland.",
+  "email": "REPLACE_ME@example.com",
+  "linkedin": "https://www.linkedin.com/in/REPLACE_ME/",
+  "github": "https://github.com/jessicalopesvs",
+  "cvPdf": "assets/cv.pdf",
+  "photo": "assets/photo.jpg",
+  "bio": [
+    "I'm a developer based in Dublin who likes building things people actually want to click on.",
+    "My favourite proof is “Help Jessica Get a Job”: a pixel-art platformer I designed, drew, coded and tested myself, about the very real quest this portfolio is part of."
+  ],
+  "stack": ["JavaScript", "HTML", "CSS", "Phaser 3", "Vite", "Vitest", "Git", "GitHub Actions"],
+  "languages": [
+    { "name": "Portuguese", "level": "Native" },
+    { "name": "English", "level": "Professional" }
+  ]
+}

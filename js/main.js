@@ -1,0 +1,231 @@
+/**
+ * Entry point: boot screen, desktop icons, start menu, taskbar, deep links,
+ * keyboard shortcuts, iframe-focus tracking and lazy loading of programs.
+ *
+ * Programs live in js/apps/<module>.js and export `open(ctx)`; they are only
+ * downloaded when first opened, which keeps the desktop shell small.
+ */
+import { WindowManager } from './window-manager.js';
+import { Taskbar, startClock, showBalloon } from './taskbar.js';
+import { StartMenu } from './start-menu.js';
+import { renderDesktopIcons } from './desktop-icons.js';
+import { h, on, emit, fetchJSON, storage, isMobile, onMobileChange, reducedMotion, announce } from './utils.js';
+
+const VISITED_KEY = 'jl-portfolio:visited';
+const $ = (sel) => document.querySelector(sel);
+
+// Vite turns this into one lazily-loaded chunk per program.
+const appModules = import.meta.glob('./apps/*.js');
+
+const wm = new WindowManager($('#windows'));
+new Taskbar({ container: $('#taskbar-buttons'), wm });
+startClock($('#clock'));
+
+/** id/alias -> app entry from data/apps.json */
+const registry = new Map();
+let apps = [];
+let profile = {};
+let startMenu;
+
+/* ------------------------------------------------------------ programs -- */
+
+const pending = new Map();
+
+/**
+ * Open a program by id or alias. Opening something already open just focuses it.
+ * @param {string} idOrAlias
+ * @param {{ minimized?: boolean }} [opts]
+ */
+async function openApp(idOrAlias, { minimized = false } = {}) {
+  const app = registry.get(String(idOrAlias).toLowerCase());
+  if (!app) return null;
+  if (wm.has(app.id)) {
+    if (!minimized) wm.focus(app.id, { moveFocus: true });
+    return wm.get(app.id);
+  }
+  if (pending.has(app.id)) return pending.get(app.id);
+
+  const task = (async () => {
+    document.body.classList.add('is-loading');
+    try {
+      const load = appModules[`./apps/${app.module}.js`];
+      if (!load) throw new Error(`Unknown module "${app.module}"`);
+      const mod = await load();
+      return await mod.open({ wm, app, profile, openApp, minimized });
+    } catch (err) {
+      console.error(err);
+      wm.messageBox({
+        title: app.title,
+        icon: 'error',
+        message: `“${app.title}” could not be opened. Please try again — or grab my CV from the Start menu.`,
+      });
+      return null;
+    } finally {
+      pending.delete(app.id);
+      document.body.classList.remove('is-loading');
+    }
+  })();
+  pending.set(app.id, task);
+  return task;
+}
+
+/* --------------------------------------------------------------- boot -- */
+
+/** Short boot screen on the first visit only (≤ 1.5 s, skippable). */
+function runBoot() {
+  const boot = $('#boot');
+  if (storage.get(VISITED_KEY)) {
+    boot.remove();
+    return Promise.resolve();
+  }
+  storage.set(VISITED_KEY, '1');
+  boot.hidden = false;
+  return new Promise((resolve) => {
+    const fade = reducedMotion() ? 0 : 250;
+    const done = () => {
+      clearTimeout(timer);
+      document.removeEventListener('keydown', done);
+      boot.classList.add('boot-out');
+      setTimeout(() => boot.remove(), fade);
+      resolve();
+    };
+    const timer = setTimeout(done, (reducedMotion() ? 600 : 1500) - fade);
+    boot.querySelector('.boot-skip').addEventListener('click', done, { once: true });
+    document.addEventListener('keydown', done, { once: true });
+  });
+}
+
+/* ----------------------------------------------------------- shut down -- */
+
+function shutDown() {
+  [...wm.windows.keys()].forEach((id) => wm.close(id));
+  const screen = h('div', { class: 'shutdown', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Shut down' });
+  const say = (cls, ...children) => screen.replaceChildren(h('div', { class: cls }, ...children));
+  document.body.append(screen);
+
+  say('shutdown-saving', h('p', {}, 'Saving your settings…'));
+  setTimeout(() => {
+    const back = h('button', { class: 'btn', type: 'button', onClick: () => screen.remove() }, 'Turn it back on');
+    say('shutdown-safe',
+      h('p', {}, 'It is now safe to turn off your computer.'),
+      h('p', { class: 'shutdown-small' }, '(Or hire the developer who built it.)'),
+      back);
+    back.focus();
+  }, reducedMotion() ? 200 : 1400);
+}
+
+/* ---------------------------------------------------------- deep links -- */
+
+function appFromHash() {
+  const id = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  return id ? registry.get(id) ?? null : null;
+}
+
+window.addEventListener('hashchange', () => {
+  const app = appFromHash();
+  if (app) openApp(app.id);
+});
+
+// Keep the hash in sync with the active program so links can be shared (#cv, #projects…).
+on('wm:change', ({ activeId }) => {
+  const appId = activeId && wm.get(activeId)?.opts.appId;
+  if (appId === 'cv') document.querySelector('.balloon')?.remove(); // its job is done
+  const anyOpen = wm.list().some((w) => !w.minimized);
+  document.body.classList.toggle('has-windows', anyOpen);
+  if (appId && location.hash !== `#${appId}`) history.replaceState(null, '', `#${appId}`);
+  else if (!wm.windows.size && location.hash) history.replaceState(null, '', location.pathname + location.search);
+});
+
+/* ------------------------------------------------------- iframe focus -- */
+
+// Clicks inside cross-origin iframes never reach this document. The only signal is
+// that our window blurs while document.activeElement becomes the iframe.
+window.addEventListener('blur', () => {
+  setTimeout(() => {
+    const el = document.activeElement;
+    if (!(el instanceof HTMLIFrameElement)) return;
+    const winEl = el.closest('.window');
+    if (winEl && wm.activeId !== winEl.dataset.winId) wm.focus(winEl.dataset.winId);
+    emit('frame:focus', el);
+  });
+});
+window.addEventListener('focus', () => emit('frame:blur'));
+
+/* ------------------------------------------------------------ keyboard -- */
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (startMenu?.isOpen) { startMenu.close({ returnFocus: true }); return; }
+  if (wm.closeMenus()) return;
+  // Esc inside the game is the game's own pause key (and never reaches us anyway).
+  if (document.activeElement instanceof HTMLIFrameElement) return;
+  if (wm.active) wm.close(wm.active.id);
+});
+
+/* ---------------------------------------------------------------- init -- */
+
+function syncMobileClass() {
+  document.documentElement.classList.toggle('is-mobile', isMobile());
+}
+
+function showFatal(err) {
+  console.error(err);
+  // Fall back to the static HTML (name, role, CV and links).
+  document.documentElement.classList.remove('js');
+}
+
+async function init() {
+  syncMobileClass();
+  onMobileChange(syncMobileClass);
+
+  const booted = runBoot();
+
+  try {
+    const [appsData, profileData] = await Promise.all([fetchJSON('data/apps.json'), fetchJSON('data/profile.json')]);
+    apps = appsData.apps;
+    profile = profileData;
+  } catch (err) {
+    await booted;
+    showFatal(err);
+    return;
+  }
+
+  for (const app of apps) {
+    registry.set(app.id, app);
+    for (const alias of app.aliases ?? []) registry.set(alias.toLowerCase(), app);
+  }
+
+  renderDesktopIcons({ list: $('#desktop-icons'), desktop: $('#desktop'), apps, openApp, wm });
+  startMenu = new StartMenu({
+    button: $('#start-button'), menu: $('#start-menu'), apps, profile, openApp, onShutdown: shutDown,
+  });
+  $('#tray-cv').addEventListener('click', () => openApp('cv'));
+
+  await booted;
+  document.body.classList.add('ready');
+
+  const target = appFromHash();
+  if (isMobile()) {
+    // No autoplaying multi-MB game on phones.
+    if (target) await openApp(target.id);
+  } else if (target && target.id !== 'game') {
+    // Deep link: open the requested program; the game waits minimized (not loaded yet).
+    await openApp('game', { minimized: true });
+    await openApp(target.id);
+  } else {
+    await openApp('game');
+  }
+
+  if (target?.id !== 'cv') {
+    setTimeout(() => showBalloon({
+      title: 'Recruiter?',
+      text: 'Everything professional is one click away.',
+      actionLabel: 'Open my CV →',
+      iconSrc: 'assets/icons/info.svg',
+      onAction: () => openApp('cv'),
+    }), reducedMotion() ? 0 : 900);
+  }
+  announce('Desktop ready.');
+}
+
+init();

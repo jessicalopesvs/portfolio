@@ -1,0 +1,101 @@
+# Manual test checklist
+
+Run `npm run build && npm run preview`, then go through the list in **Chrome, Firefox and Safari**
+(desktop), plus **iOS Safari** and **Android Chrome**.
+Tip: to see the boot screen again, clear site data (or remove `jl-portfolio:visited` from localStorage).
+
+## First load
+
+- [ ] First visit: boot screen lasts ≤ 1.5 s; **Skip** (or any key) skips it.
+- [ ] Second visit: no boot screen.
+- [ ] Private window / storage blocked: the page still works (boot just shows every time).
+- [ ] Desktop appears; the game window opens centred and active, with content at 960×540.
+- [ ] While the game loads: the XP progress bar shows, and the other icons, Start menu and CV already work.
+- [ ] After ~15 s without loading: an “open it in a new tab” link appears.
+- [ ] The **“Recruiter? Open my CV →”** balloon appears near the tray, opens the CV in one click, and disappears by itself after 8 s (it pauses while hovered).
+- [ ] DevTools → Network: shell (HTML + CSS + main JS) under 300 KB, and interactive in under 1.5 s on “Fast 4G”.
+
+## Game & keyboard focus
+
+- [ ] When the game finishes loading with its window active, the keyboard controls the game right away.
+- [ ] Clicking the desktop or another window shows **“Click to play”** over the game; clicking it gives focus back and the keys work.
+- [ ] Clicking the game's **title bar** or its **taskbar button** gives focus back to the game.
+- [ ] Esc inside the game pauses the game and does **not** close the window.
+- [ ] Menu **Controls** lists A/D or ←/→, Space, J, K, L, Esc/P. **Play** returns focus to the game.
+- [ ] **Help → About this game** shows the stack and the repository link.
+- [ ] **Game → Full screen** works; Esc leaves full screen.
+- [ ] Resizing from a corner keeps 16:9, with no black bars inside the window.
+- [ ] Maximize: the game uses the largest integer scale (1×, 2×, 3×…) with black letterbox; Restore returns to the previous size.
+- [ ] Minimize: the game stops / music pauses (requires the listener from `docs/job-seek-game-tasks.md`).
+- [ ] Close: the audio stops immediately. Reopening reloads the game.
+- [ ] Playing the playlist pauses the game; focusing the game pauses the playlist.
+
+## Window manager
+
+- [ ] Drag windows by the title bar; a window can't be lost off-screen.
+- [ ] Resize from corners and edges; there is a minimum size.
+- [ ] Minimize / maximize / close buttons work. Double-clicking the title bar maximizes.
+- [ ] Clicking a window brings it to the front; the active window has the stronger title bar.
+- [ ] Every open window has a taskbar button. Clicking the active window's button minimizes it; clicking another restores and focuses it.
+- [ ] Opening a program that is already open focuses it (no duplicate windows).
+- [ ] Desktop icons: single click selects, double click opens. On touch devices a single tap opens.
+- [ ] First visit: icons are scattered at random (not in a tidy column) and not hidden behind the game window.
+- [ ] Icons can be dragged anywhere on the desktop; releasing a drag does **not** open the program.
+- [ ] Reloading keeps the icons where they were left (positions are saved in localStorage).
+- [ ] Right-click on the empty desktop → **Shuffle icons** / **Line up icons** work.
+- [ ] Start menu lists every program; clicking outside or pressing Esc closes it.
+- [ ] **Shut down** → “It is now safe to turn off your computer” → **Turn it back on** works.
+- [ ] The tray clock shows the real time and the full date on hover.
+- [ ] Resizing the browser keeps windows reachable.
+
+## CRT effect (game screen only)
+
+- [ ] The texture covers only the game area, not the desktop or other windows.
+- [ ] Up close you can see the R·G·B stripe "bricks"; a thin glowing line crosses the screen every ~20 s; colours look slightly punchier but the pixel art stays faithful.
+- [ ] The game still receives clicks and keyboard focus through it; "Click to play" and the loader show above it.
+- [ ] **Game → CRT effect on/off** toggles it, gives focus back to the game, and the choice survives a reload.
+- [ ] With *Reduce motion*: no flicker, no moving line.
+
+## Deep links
+
+- [ ] `/#cv` opens the CV focused. The game is minimized in the taskbar and **not loaded** (check the Network tab), and no balloon appears.
+- [ ] `/#projects`, `/#articles`, `/#dashboards`, `/#about`, `/#playlist`, `/#contact` and `/#recycle-bin` each open the right program.
+- [ ] Aliases work: `/#resume`, `/#git`, `/#me`, `/#music`.
+- [ ] Changing the hash on an open page opens the program.
+- [ ] The URL hash follows the active window. Closing every window clears it.
+- [ ] An unknown hash (`/#nope`) opens the normal desktop with the game.
+
+## Programs
+
+- [ ] **My CV**: real, selectable text; **Download PDF** downloads `assets/cv.pdf`; links work.
+- [ ] **Articles**: the list is sorted by date; the tag filter works; Markdown articles open in the reader and **Back** returns; URL-only articles open in a new tab.
+- [ ] **Git / Projects**: pinned repos come first; clicking shows details with the Repository and Live demo buttons.
+- [ ] **Dashboards**: the thumbnail grid shows; opening one lazy-loads its iframe; unconfigured ones show “Coming soon”.
+- [ ] **JessAmp**: nothing plays automatically; ▶ ❚❚ ■ ⏮ ⏭ control the YouTube player; the time display counts (click it to toggle remaining time); the seek bar and volume work; Shuffle/Rep toggle; the playlist editor lists the tracks with names and double-click plays one; PL hides/shows the editor; Z/X/C/V/B shortcuts work while the player has focus; ⏏ opens the playlist in YouTube Music.
+- [ ] **About me**: the photo shows (or the placeholder avatar if `assets/photo.jpg` is missing).
+- [ ] **Contact**: the mailto link and **Copy e-mail** work; LinkedIn and GitHub open in a new tab.
+- [ ] **Recycle Bin**: the `.txt` file opens in Notepad; the `.exe` and `.zip` files show message boxes; **Empty** refuses.
+
+## Mobile (< 768 px or touch-only)
+
+- [ ] The desktop is a grid of icons; nothing can be dragged.
+- [ ] The game does **not** open or load automatically (check the Network tab: no request to the game URL).
+- [ ] The game icon opens the preview video (muted, looping) with “Best played on a computer with a keyboard”.
+- [ ] **Send me the link** opens the mail app with the site URL in the body.
+- [ ] Every program opens full screen above the taskbar, and **‹ Back** returns to the desktop.
+- [ ] The balloon fits on screen.
+- [ ] Rotating the phone keeps the layout usable.
+
+## Accessibility
+
+- [ ] Tab moves through the Start button, desktop icons, taskbar and window content; Enter opens an icon.
+- [ ] Esc closes the active window (but not while focus is inside the game) and closes open menus first.
+- [ ] Focus is always visible (dotted outline).
+- [ ] Screen reader (VoiceOver / NVDA): windows are announced as dialogs with their title; buttons have names.
+- [ ] With **Reduce motion** on (OS setting): no animations, the boot screen is shorter, and the game preview doesn't autoplay.
+- [ ] With JavaScript disabled: name, role, CV, GitHub, LinkedIn and game links are shown.
+- [ ] Lighthouse: Accessibility ≥ 95, SEO ≥ 95, no console errors.
+
+## Social / SEO
+
+- [ ] Paste the URL into LinkedIn Post Inspector and the opengraph.xyz preview: title, description and `og-image.png` appear.
