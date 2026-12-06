@@ -5,3 +5,8 @@ dist/
 .env
 .env.*
 .idea/workspace.xml
+
+# Local files (not published)
+.claude/
+.mcp.json
+prompt.md
