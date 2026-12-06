@@ -5,7 +5,7 @@
 import { h, safeUrl, isPlaceholder } from './utils.js';
 
 export class StartMenu {
-  constructor({ button, menu, apps, profile, openApp, onShutdown }) {
+  constructor({ button, menu, apps, profile, openApp, onShutdown, onPrivacy }) {
     this.button = button;
     this.menu = menu;
 
@@ -45,6 +45,10 @@ export class StartMenu {
           profile.email && link('E-mail me', `mailto:${profile.email}`, 'assets/icons/contact.svg'),
         )),
       h('div', { class: 'sm-footer' },
+        onPrivacy && h('button', {
+          class: 'sm-power', type: 'button', role: 'menuitem',
+          onClick: () => { this.close(); onPrivacy(); },
+        }, h('img', { src: 'assets/icons/privacy.svg', alt: '', width: 22, height: 22 }), 'Privacy settings'),
         h('button', {
           class: 'sm-power', type: 'button', role: 'menuitem',
           onClick: () => { this.close(); onShutdown(); },

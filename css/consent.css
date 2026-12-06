@@ -1,0 +1,70 @@
+/* ==========================================================================
+   consent.css — cookie consent as an early-2000s "Setup Wizard".
+   The screen goes grey (desaturated + dimmed) behind a modal installer window.
+   Reuses the window chrome from windows.css (.window / .title-bar).
+   ========================================================================== */
+
+.consent-backdrop {
+  position: fixed; inset: 0; z-index: 9800;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(40, 40, 40, .35);
+  -webkit-backdrop-filter: grayscale(1) brightness(.85);
+  backdrop-filter: grayscale(1) brightness(.85);
+  animation: consent-fade .35s ease-out;
+}
+@keyframes consent-fade { from { background: rgba(40, 40, 40, 0); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+.consent-window {
+  position: relative;
+  width: min(620px, 100%); max-height: calc(100vh - 32px);
+  animation: none;
+}
+.consent-window .window-body { overflow: hidden; }
+
+.wizard { display: flex; flex-direction: column; min-height: 0; background: var(--c-face); }
+.wizard-main { flex: 1; min-height: 0; display: flex; background: #fff; }
+
+/* left banner, like the classic installers */
+.wizard-banner {
+  flex: 0 0 150px;
+  display: flex; justify-content: center; padding-top: 28px;
+  background:
+    radial-gradient(circle at 30% 85%, rgba(255, 255, 255, .25), transparent 45%),
+    linear-gradient(180deg, #0a3fb8 0%, #2f7de1 55%, #8ec5ff 100%);
+}
+.wizard-banner img { filter: drop-shadow(2px 3px 3px rgba(0, 0, 0, .35)); }
+
+.wizard-content {
+  flex: 1; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 18px 20px 12px;
+  overflow: auto;
+}
+.wizard-content h2 { margin: 0 0 10px; font: bold 17px/1.25 var(--font-title); color: #000; }
+.wizard-content > p { margin: 0 0 8px; }
+
+.wizard-license {
+  flex: 1; min-height: 140px; max-height: 240px; overflow: auto;
+  margin: 2px 0 10px; padding: 8px 10px;
+  background: #fff; border: 1px solid #7f9db9;
+  font-size: 11px; line-height: 1.45;
+}
+.wizard-license:focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+.wizard-license-title { font-weight: bold; margin: 0 0 6px; }
+.wizard-license h3 { margin: 8px 0 2px; font-size: 11px; }
+.wizard-license p { margin: 0; }
+.wizard-note { color: var(--c-muted); font-size: 11px; }
+
+/* bottom button row separated by an etched line */
+.wizard-buttons {
+  flex: none; display: flex; justify-content: flex-end; gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #aca899; box-shadow: inset 0 1px #fff;
+}
+
+.is-mobile .wizard-banner { display: none; }
+.is-mobile .consent-window { max-height: calc(100vh - 16px); }
+.is-mobile .consent-window .title-bar { height: 30px; margin: 0 -3px; border-radius: 7px 7px 0 0; font-size: 13px; }
+.is-mobile .consent-backdrop { padding: 8px; }
+.is-mobile .consent-window { position: relative; inset: auto !important; width: 100% !important; height: auto !important; padding: 0 3px 3px; border-radius: 8px 8px 0 0; }
+.is-mobile .wizard-buttons .btn { flex: 1; min-height: 40px; }

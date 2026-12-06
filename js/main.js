@@ -9,6 +9,8 @@ import { WindowManager } from './window-manager.js';
 import { Taskbar, startClock, showBalloon } from './taskbar.js';
 import { StartMenu } from './start-menu.js';
 import { renderDesktopIcons } from './desktop-icons.js';
+import { readConsent, saveConsent, enableAnalytics, disableAnalytics, track, isAnalyticsConfigured } from './analytics.js';
+import { showConsentWizard } from './consent.js';
 import { h, on, emit, fetchJSON, storage, isMobile, onMobileChange, reducedMotion, announce } from './utils.js';
 
 const VISITED_KEY = 'jl-portfolio:visited';
@@ -51,7 +53,9 @@ async function openApp(idOrAlias, { minimized = false } = {}) {
       const load = appModules[`./apps/${app.module}.js`];
       if (!load) throw new Error(`Unknown module "${app.module}"`);
       const mod = await load();
-      return await mod.open({ wm, app, profile, openApp, minimized });
+      const win = await mod.open({ wm, app, profile, openApp, minimized });
+      if (!minimized) track('open_app', { app_id: app.id });
+      return win;
     } catch (err) {
       console.error(err);
       wm.messageBox({
@@ -162,6 +166,45 @@ document.addEventListener('keydown', (e) => {
   if (wm.active) wm.close(wm.active.id);
 });
 
+/* ----------------------------------------------------------- analytics -- */
+
+/** data/analytics.json, or null when no valid GTM / GA4 ID is configured (then: no wizard, no tracking). */
+let analyticsCfg = null;
+
+async function loadAnalyticsConfig() {
+  try {
+    const cfg = await fetchJSON('data/analytics.json');
+    analyticsCfg = isAnalyticsConfigured(cfg) ? cfg : null;
+  } catch {
+    analyticsCfg = null;
+  }
+}
+
+/** Show the consent wizard and apply + store the answer (Esc = ask again next visit). */
+async function askConsent() {
+  if (!analyticsCfg) {
+    wm.messageBox({ title: 'Privacy settings', icon: 'info', message: 'This site does not use analytics or tracking cookies.' });
+    return;
+  }
+  const accepted = await showConsentWizard({ profile, config: analyticsCfg });
+  if (accepted === null) return;
+  saveConsent(accepted, analyticsCfg.consentVersion ?? 1);
+  if (accepted) enableAnalytics(analyticsCfg);
+  else disableAnalytics(analyticsCfg);
+  announce(accepted ? 'Analytics enabled. Thank you!' : 'Analytics declined.');
+}
+
+/** On start-up: apply a stored choice, or ask (before any program opens). */
+async function initAnalytics() {
+  if (!analyticsCfg) return;
+  const stored = readConsent(analyticsCfg.consentVersion ?? 1);
+  if (stored) {
+    if (stored.analytics) enableAnalytics(analyticsCfg);
+    return;
+  }
+  await askConsent();
+}
+
 /* ---------------------------------------------------------------- init -- */
 
 function syncMobileClass() {
@@ -181,7 +224,7 @@ async function init() {
   const booted = runBoot();
 
   try {
-    const [appsData, profileData] = await Promise.all([fetchJSON('data/apps.json'), fetchJSON('data/profile.json')]);
+    const [appsData, profileData] = await Promise.all([fetchJSON('data/apps.json'), fetchJSON('data/profile.json'), loadAnalyticsConfig()]);
     apps = appsData.apps;
     profile = profileData;
   } catch (err) {
@@ -197,12 +240,15 @@ async function init() {
 
   renderDesktopIcons({ list: $('#desktop-icons'), desktop: $('#desktop'), apps, openApp, wm });
   startMenu = new StartMenu({
-    button: $('#start-button'), menu: $('#start-menu'), apps, profile, openApp, onShutdown: shutDown,
+    button: $('#start-button'), menu: $('#start-menu'), apps, profile, openApp, onShutdown: shutDown, onPrivacy: askConsent,
   });
   $('#tray-cv').addEventListener('click', () => openApp('cv'));
 
   await booted;
   document.body.classList.add('ready');
+
+  // GDPR: ask before anything is measured (and before the game grabs keyboard focus).
+  await initAnalytics();
 
   const target = appFromHash();
   if (isMobile()) {

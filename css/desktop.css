@@ -147,7 +147,7 @@ body.is-loading .desktop { cursor: progress; }
 .sm-item:hover, .sm-item:focus-visible { background: var(--c-select); color: #fff; outline: none; }
 .sm-sep { height: 1px; margin: 4px 10px; background: #95bdee; }
 .sm-footer {
-  display: flex; justify-content: flex-end; padding: 6px 10px;
+  display: flex; justify-content: flex-end; gap: 6px; padding: 6px 10px;
   background: linear-gradient(180deg, #4282d6 0%, #3b85e0 10%, #2e7ee1 40%, #1d6fdb 70%, #1660cc 100%);
 }
 .sm-power {

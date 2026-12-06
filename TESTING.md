@@ -56,6 +56,18 @@ Tip: to see the boot screen again, clear site data (or remove `jl-portfolio:visi
 - [ ] **Game → CRT effect on/off** toggles it, gives focus back to the game, and the choice survives a reload.
 - [ ] With *Reduce motion*: no flicker, no moving line.
 
+## Analytics consent (with a real GA4 ID in data/analytics.json)
+
+- [ ] First visit: the screen turns grey and the **Privacy Setup Wizard** opens before any program; focus starts inside it and Tab stays inside it.
+- [ ] DevTools → Network, before choosing: no request to googletagmanager.com or google-analytics.com, and no `_ga` cookie.
+- [ ] **Decline**: the wizard closes, the game opens, still no Google requests or cookies; a reload does not ask again.
+- [ ] **Start → Privacy settings → Accept**: `gtag/js` loads, `_ga` cookies appear, and GA4 *Realtime* shows the visit plus `open_app` events.
+- [ ] **Start → Privacy settings → Decline** after accepting: the `_ga` cookies are deleted.
+- [ ] Esc closes the wizard without storing a choice (it shows again after reload).
+- [ ] Increasing `consentVersion` makes the wizard show again for everyone.
+- [ ] Mobile: the wizard fits the screen and the buttons are easy to tap.
+- [ ] With `measurementId` still `G-REPLACE_ME`: no wizard, and Privacy settings says no tracking is used.
+
 ## Deep links
 
 - [ ] `/#cv` opens the CV focused. The game is minimized in the taskbar and **not loaded** (check the Network tab), and no balloon appears.

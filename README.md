@@ -37,6 +37,8 @@ js/
   taskbar.js               taskbar buttons, clock, tray balloon
   start-menu.js            start menu + shut down
   desktop-icons.js         draggable icons, random first layout, saved positions, right-click menu
+  analytics.js             GA4 loader (only after consent), opt-out, custom events
+  consent.js               "Privacy Setup Wizard" consent dialog (GDPR)
   utils.js                 DOM helper, event bus, fetch/storage helpers
   lib/explorer.js          shared "file explorer" layout
   lib/markdown.js          tiny Markdown renderer for the article reader
@@ -60,6 +62,7 @@ docs/job-seek-game-tasks.md  changes needed in the game repository
 | Dashboards | `data/dashboards.json` |
 | Playlist (YouTube / YouTube Music playlist URL, or Spotify with play/pause only) | `data/playlist.json` |
 | Recycle Bin easter eggs | `data/recycle-bin.json` |
+| Google Analytics ID + consent version | `data/analytics.json` |
 
 Values containing `REPLACE_ME` are treated as “not configured” and hidden from the UI.
 
@@ -125,6 +128,39 @@ The game screen has a subtle tube-monitor look, built only from CSS layers insid
 It's click-through and doesn't touch the rest of the desktop. It's on by default.
 **Game → CRT effect on/off** toggles it, and the choice is saved in `localStorage` (`jl-portfolio:crt`).
 With *Reduce motion* there is no flicker and no moving line.
+
+## Analytics & privacy (GDPR)
+
+`data/analytics.json` accepts **either** a Google Tag Manager container **or** a GA4 ID. If both are set, GTM wins.
+
+```json
+{ "gtmContainerId": "GTM-XXXXXXX", "measurementId": "", "consentVersion": 1, "retention": "14 months" }
+```
+
+Until one of them is filled in, there is no consent screen and nothing is tracked.
+Don't paste Google's snippet into `index.html`: the site injects the same `gtm.js` / `gtag.js` script itself, and only after consent.
+Google's `<noscript>` iframe is left out on purpose, because it would load without consent.
+
+**With GTM (current setup):**
+1. In the container, add a **Google tag** with your GA4 *Measurement ID* (`G-…`), triggered on *Initialization – All Pages*.
+2. For program opens, add a *Custom Event* trigger `open_app` and a **GA4 Event** tag named `open_app`, with the parameter `app_id = {{DLV – app_id}}` (a Data Layer Variable).
+3. Don't add advertising or remarketing tags without updating the privacy notice (`js/consent.js`) and raising `consentVersion`.
+4. Submit / **Publish** the container.
+
+**In Google Analytics** (*Admin → Data collection and modification*), set:
+- **Data retention → 14 months**, matching the text shown to visitors
+- **Google signals → off**
+
+How it works:
+
+- On the first visit the screen turns grey and a **Privacy Setup Wizard** shows the privacy notice, with **Decline** and **Accept** buttons of equal weight.
+- `gtm.js` / `gtag.js` is only downloaded after **Accept**. With **Decline**, nothing from Google loads and no cookie is set.
+- The choice is stored in `localStorage` (`jl-portfolio:consent`). The wizard asks again after about 13 months, or right away when you increase `consentVersion`; do that whenever the text or the purpose changes.
+- **Start → Privacy settings** reopens the wizard at any time. Declining there deletes the `_ga` cookies.
+- Esc closes the wizard without storing a choice, so it shows again on the next visit.
+- Events: GA4's automatic page views, file downloads and outbound clicks (enhanced measurement), plus `open_app` with `app_id` each time a program is opened (with GTM it is pushed to the `dataLayer` and needs the trigger/tag above).
+
+The notice text is in `js/consent.js`. Review it, and add your e-mail in `data/profile.json` so the "Who is responsible" section shows a contact address.
 
 ## Deep links
 
