@@ -1,26 +1,301 @@
 {
-  "generatedAt": null,
+  "generatedAt": "2026-12-06T14:29:21.953Z",
   "user": "jessicalopesvs",
   "repos": [
     {
       "name": "job-seek-game",
-      "description": "Help Jessica Get a Job — a pixel-art platformer built with Phaser 3 and Vite.",
-      "languages": ["JavaScript"],
+      "description": "",
+      "languages": [
+        "JavaScript",
+        "Python",
+        "HTML"
+      ],
       "stars": 0,
       "url": "https://github.com/jessicalopesvs/job-seek-game",
-      "homepage": "https://jessicalopesvs.github.io/job-seek-game/",
+      "homepage": null,
       "featured": true,
-      "updatedAt": null
+      "updatedAt": "2026-12-05T11:55:38Z"
     },
     {
       "name": "portfolio",
-      "description": "This site: a desktop from the 2000s in vanilla JavaScript.",
-      "languages": ["JavaScript", "CSS", "HTML"],
+      "description": "",
+      "languages": [
+        "JavaScript",
+        "CSS",
+        "HTML"
+      ],
       "stars": 0,
       "url": "https://github.com/jessicalopesvs/portfolio",
-      "homepage": "https://jessicalopesvs.github.io/portfolio/",
+      "homepage": null,
       "featured": true,
-      "updatedAt": null
+      "updatedAt": "2026-12-05T12:51:04Z"
+    },
+    {
+      "name": "dopaminus",
+      "description": "A free, lightweight Chrome extension that blocks distracting websites, keywords and YouTube Shorts, so you can spend your attention on what actually matters.",
+      "languages": [
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "Python"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/dopaminus",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2026-11-18T18:35:03Z"
+    },
+    {
+      "name": "thesis_output",
+      "description": "Thesis Output",
+      "languages": [],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/thesis_output",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2026-08-10T11:50:06Z"
+    },
+    {
+      "name": "taba_dataanalytics",
+      "description": "",
+      "languages": [
+        "Jupyter Notebook"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/taba_dataanalytics",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2025-12-16T00:43:45Z"
+    },
+    {
+      "name": "VotingSystem",
+      "description": "This project is a Voting System inspired by reality show voting mechanisms. It is designed to handle asynchronous voting, ensuring that votes are processed efficiently and accurately, even when cast simultaneously by a large number of participants.",
+      "languages": [
+        "Java",
+        "TypeScript",
+        "HTML",
+        "CSS"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/VotingSystem",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2024-08-08T16:20:19Z"
+    },
+    {
+      "name": "VotingSystemTest",
+      "description": "",
+      "languages": [
+        "Java"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/VotingSystemTest",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2024-07-31T11:15:43Z"
+    },
+    {
+      "name": "snake_python",
+      "description": "",
+      "languages": [
+        "Python"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/snake_python",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2024-07-25T12:00:36Z"
+    },
+    {
+      "name": "platformGame",
+      "description": "",
+      "languages": [
+        "Python"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/platformGame",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2024-07-23T16:44:34Z"
+    },
+    {
+      "name": "ThoughtStack",
+      "description": "An Angular application for efficiently organising your thoughts and notes. Made to practice Angular framework",
+      "languages": [
+        "TypeScript",
+        "CSS",
+        "HTML"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/ThoughtStack",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2024-04-26T17:41:10Z"
+    },
+    {
+      "name": "SpringSecurity2023",
+      "description": "Learning about the new Spring Security 2023",
+      "languages": [
+        "Java"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/SpringSecurity2023",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2024-04-23T12:33:46Z"
+    },
+    {
+      "name": "BookRestAPI",
+      "description": "A basic RESTful API using the Spring Framework. The BookAPI API follows the REST architectural principles and support CRUD operations (Create, Read, Update, Delete) to manage resources.",
+      "languages": [
+        "Java"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/BookRestAPI",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2024-04-09T14:19:38Z"
+    },
+    {
+      "name": "ecommerceJPAproject",
+      "description": "",
+      "languages": [
+        "Java"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/ecommerceJPAproject",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2024-04-08T20:18:53Z"
+    },
+    {
+      "name": "SwampGame",
+      "description": "",
+      "languages": [
+        "Java"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/SwampGame",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2024-04-08T15:17:31Z"
+    },
+    {
+      "name": "V1_webdev-week",
+      "description": "",
+      "languages": [
+        "HTML",
+        "JavaScript",
+        "CSS"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/V1_webdev-week",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2024-03-01T13:45:13Z"
+    },
+    {
+      "name": "VideoPlatform",
+      "description": "A REST api training project",
+      "languages": [
+        "Java"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/VideoPlatform",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2023-02-21T15:30:49Z"
+    },
+    {
+      "name": "Alzheimer-app",
+      "description": "A helpful tool for managing Alzheimer’s disease. By utilising a daily application form to track symptoms and medication, valuable information could be collected for both doctors and patients’ families. Java, SpringBoot, mySQL, JPA,Thymeleaf",
+      "languages": [
+        "HTML",
+        "Java",
+        "CSS",
+        "JavaScript"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/Alzheimer-app",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2022-12-14T12:13:41Z"
+    },
+    {
+      "name": "mudi",
+      "description": "",
+      "languages": [
+        "Java",
+        "HTML"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/mudi",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2022-11-04T23:12:45Z"
+    },
+    {
+      "name": "gerenciador",
+      "description": "JavaServletCurso",
+      "languages": [
+        "Java",
+        "HTML"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/gerenciador",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2022-10-17T18:43:04Z"
+    },
+    {
+      "name": "project-distributed-systems",
+      "description": "",
+      "languages": [
+        "Java"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/project-distributed-systems",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2022-09-04T19:52:57Z"
+    },
+    {
+      "name": "nci-project-webdesign",
+      "description": "",
+      "languages": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/nci-project-webdesign",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2022-09-04T19:50:09Z"
+    },
+    {
+      "name": "nci-algorithms-project",
+      "description": "",
+      "languages": [
+        "Java"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/nci-algorithms-project",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2022-09-04T19:35:24Z"
+    },
+    {
+      "name": "TABA_DistributedSystem",
+      "description": "",
+      "languages": [
+        "Java"
+      ],
+      "stars": 0,
+      "url": "https://github.com/jessicalopesvs/TABA_DistributedSystem",
+      "homepage": null,
+      "featured": false,
+      "updatedAt": "2022-08-22T13:29:41Z"
     }
   ]
 }
