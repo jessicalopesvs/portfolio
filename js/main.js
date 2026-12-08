@@ -11,6 +11,7 @@ import { StartMenu } from './start-menu.js';
 import { renderDesktopIcons } from './desktop-icons.js';
 import { readConsent, saveConsent, enableAnalytics, disableAnalytics, track, isAnalyticsConfigured } from './analytics.js';
 import { showConsentWizard } from './consent.js';
+import { initInteractionTracking, openSource } from './tracking.js';
 import { h, on, emit, fetchJSON, storage, isMobile, onMobileChange, reducedMotion, announce } from './utils.js';
 
 const VISITED_KEY = 'jl-portfolio:visited';
@@ -54,7 +55,7 @@ async function openApp(idOrAlias, { minimized = false } = {}) {
       if (!load) throw new Error(`Unknown module "${app.module}"`);
       const mod = await load();
       const win = await mod.open({ wm, app, profile, openApp, minimized });
-      if (!minimized) track('open_app', { app_id: app.id });
+      if (!minimized) track('open_app', { app_id: app.id, source: openSource() });
       return win;
     } catch (err) {
       console.error(err);
@@ -131,6 +132,8 @@ window.addEventListener('hashchange', () => {
 });
 
 // Keep the hash in sync with the active program so links can be shared (#cv, #projects…).
+on('wm:closed', ({ appId }) => track('close_app', { app_id: appId }));
+
 on('wm:change', ({ activeId }) => {
   const appId = activeId && wm.get(activeId)?.opts.appId;
   if (appId === 'cv') document.querySelector('.balloon')?.remove(); // its job is done
@@ -249,6 +252,7 @@ async function init() {
 
   // GDPR: ask before anything is measured (and before the game grabs keyboard focus).
   await initAnalytics();
+  initInteractionTracking();
 
   const target = appFromHash();
   if (isMobile()) {

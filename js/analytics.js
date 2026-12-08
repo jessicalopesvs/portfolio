@@ -104,7 +104,12 @@ export function disableAnalytics(cfg) {
  * GTM: pushed to the dataLayer as { event: name, ...params } (needs a trigger + GA4 event tag in GTM).
  * gtag: sent straight to GA4.
  */
+// GTM's data model keeps keys between pushes, so every event resets all known parameters.
+const PARAM_KEYS = ['app_id', 'source', 'ui_element', 'ui_type', 'ui_area', 'link_domain', 'content_type', 'content_name'];
+
 export function track(name, params = {}) {
-  if (loaded === 'gtm') window.dataLayer.push({ event: name, ...params });
+  if (loaded === 'gtm') {
+    window.dataLayer.push({ event: name, ...Object.fromEntries(PARAM_KEYS.map((k) => [k, undefined])), ...params });
+  }
   else if (loaded === 'gtag') window.gtag('event', name, params);
 }

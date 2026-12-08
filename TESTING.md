@@ -64,6 +64,7 @@ Tip: to see the boot screen again, clear site data (or remove `jl-portfolio:visi
 - [ ] **Start → Privacy settings → Accept**: `gtag/js` loads, `_ga` cookies appear, and GA4 *Realtime* shows the visit plus `open_app` events.
 - [ ] **Start → Privacy settings → Decline** after accepting: the `_ga` cookies are deleted.
 - [ ] Esc closes the wizard without storing a choice (it shows again after reload).
+- [ ] GTM Preview, after Accept: clicking buttons fires `ui_click`; opening programs fires `open_app` with the right `source`; the CV PDF fires `cv_download`; contact links fire `contact_click`; opening an article, project or dashboard fires `content_view`; "Click to play" fires `game_start`; closing a window fires `close_app`. No event contains an e-mail address.
 - [ ] Increasing `consentVersion` makes the wizard show again for everyone.
 - [ ] Mobile: the wizard fits the screen and the buttons are easy to tap.
 - [ ] With `measurementId` still `G-REPLACE_ME`: no wizard, and Privacy settings says no tracking is used.

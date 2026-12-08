@@ -16,6 +16,7 @@
  * (see docs/job-seek-game-tasks.md for the listener the game needs).
  */
 import { h, on, emit, isMobile, reducedMotion, externalLink, announce, safeUrl, storage } from '../utils.js';
+import { track } from '../analytics.js';
 
 const NATIVE_W = 480;
 const NATIVE_H = 270;
@@ -111,7 +112,9 @@ function openDesktop({ wm, app, openApp, minimized }) {
     setTimeout(syncOverlay, 50);
   };
 
+  let gameStartTracked = false;
   overlay.addEventListener('click', () => {
+    if (!gameStartTracked) { gameStartTracked = true; track('game_start', { app_id: app.id }); }
     focusGame();
     post('resume');
   });

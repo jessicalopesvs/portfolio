@@ -39,6 +39,7 @@ js/
   desktop-icons.js         draggable icons, random first layout, saved positions, right-click menu
   analytics.js             GA4 loader (only after consent), opt-out, custom events
   consent.js               "Privacy Setup Wizard" consent dialog (GDPR)
+  tracking.js              interaction events (clicks, programs, content) for GTM / GA4
   utils.js                 DOM helper, event bus, fetch/storage helpers
   lib/explorer.js          shared "file explorer" layout
   lib/markdown.js          tiny Markdown renderer for the article reader
@@ -142,10 +143,37 @@ Don't paste Google's snippet into `index.html`: the site injects the same `gtm.j
 Google's `<noscript>` iframe is left out on purpose, because it would load without consent.
 
 **With GTM (current setup):**
-1. In the container, add a **Google tag** with your GA4 *Measurement ID* (`G-…`), triggered on *Initialization – All Pages*.
-2. For program opens, add a *Custom Event* trigger `open_app` and a **GA4 Event** tag named `open_app`, with the parameter `app_id = {{DLV – app_id}}` (a Data Layer Variable).
-3. Don't add advertising or remarketing tags without updating the privacy notice (`js/consent.js`) and raising `consentVersion`.
-4. Submit / **Publish** the container.
+1. The container needs a **Google tag** with the GA4 ID `G-97JN0X0WEF`, firing on *Initialization – All Pages*. This is already set up.
+2. Import the interaction tracking into the container:
+   - go to *Admin → Import Container*, choose `docs/gtm/interaction-tracking.json` and a **new workspace**, then pick **Merge → Rename conflicting**
+   - this creates 1 trigger, 1 GA4 Event tag and 8 Data Layer Variables (listed below)
+3. Test in **Preview** (Tag Assistant): click **Accept** in the wizard, click around the site, and check that *GA4 Event – Portfolio interactions* fires with its parameters. Then **Submit / Publish**.
+4. Don't add advertising or remarketing tags without first updating the privacy notice (`js/consent.js`) and raising `consentVersion`.
+
+### Tracked events
+
+All of these are pushed to the `dataLayer` only after consent (`js/tracking.js` and `js/analytics.js`).
+
+| Event | When | Parameters |
+|---|---|---|
+| `ui_click` | any button, link or menu item (new UI is tracked automatically) | `ui_element`, `ui_type`, `ui_area`, `app_id`, `link_domain` |
+| `open_app` | a program opens | `app_id`, `source` (desktop, start_menu, taskbar, window, notification, deep_link, auto) |
+| `close_app` | a window is closed | `app_id` |
+| `content_view` | an article, project or dashboard is opened | `app_id`, `content_type`, `content_name` |
+| `cv_download` | "Download PDF" in the CV | `ui_element`, `ui_area`, `app_id` |
+| `contact_click` | e-mail, LinkedIn or GitHub links, or "Copy e-mail" | `ui_element`, `ui_area`, `app_id`, `link_domain` |
+| `game_start` | first "Click to play" | `app_id` |
+
+- **Values:** `ui_area` is one of desktop, start_menu, taskbar, window_controls, window_menu, window, notification or desktop_menu. `ui_element` is the button's label; e-mail addresses are replaced by `[email]`, labels are capped at 80 characters, and nothing typed is ever sent.
+- **Data attributes:**
+  - `data-track="event_name"` sends a named event instead of `ui_click`
+  - `data-track-label="…"` sets the label to send
+  - `data-track="off"` skips the element
+- **Not double-counted:** desktop icons and explorer items aren't sent as `ui_click`, because `open_app` and `content_view` already cover them.
+
+**In GA4**, register the parameters so they show up in reports:
+- go to *Admin → Custom definitions → Create custom dimension*, scope **Event**, for: `app_id`, `source`, `ui_element`, `ui_type`, `ui_area`, `link_domain`, `content_type`, `content_name`
+- optionally, under *Admin → Key events*, mark `cv_download` and `contact_click` as key events
 
 **In Google Analytics** (*Admin → Data collection and modification*), set:
 - **Data retention → 14 months**, matching the text shown to visitors
@@ -158,7 +186,7 @@ How it works:
 - The choice is stored in `localStorage` (`jl-portfolio:consent`). The wizard asks again after about 13 months, or right away when you increase `consentVersion`; do that whenever the text or the purpose changes.
 - **Start → Privacy settings** reopens the wizard at any time. Declining there deletes the `_ga` cookies.
 - Esc closes the wizard without storing a choice, so it shows again on the next visit.
-- Events: GA4's automatic page views, file downloads and outbound clicks (enhanced measurement), plus `open_app` with `app_id` each time a program is opened (with GTM it is pushed to the `dataLayer` and needs the trigger/tag above).
+- Events: GA4's automatic page views, file downloads and outbound clicks (enhanced measurement), plus the interaction events listed above.
 
 The notice text is in `js/consent.js`. Review it, and add your e-mail in `data/profile.json` so the "Who is responsible" section shows a contact address.
 

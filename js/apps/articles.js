@@ -3,6 +3,7 @@
  * Items with `markdown` open in the internal reader; items with only `url` open externally.
  */
 import { h, fetchJSON, fetchText, formatDate, safeUrl, externalLink } from '../utils.js';
+import { track } from '../analytics.js';
 import { createExplorer, fileItem, group } from '../lib/explorer.js';
 import { renderMarkdown } from '../lib/markdown.js';
 
@@ -16,6 +17,7 @@ export async function open({ wm, app, openApp }) {
   let activeTag = null;
 
   const openArticle = (a) => {
+    track('content_view', { app_id: app.id, content_type: a.markdown ? 'article' : 'article_external', content_name: a.title });
     if (a.markdown) showReader(a);
     else if (safeUrl(a.url)) window.open(safeUrl(a.url), '_blank', 'noopener');
   };

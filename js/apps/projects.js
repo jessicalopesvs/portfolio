@@ -4,6 +4,7 @@
  * Featured repositories are pinned at the top.
  */
 import { h, fetchJSON, formatDate, externalLink, safeUrl } from '../utils.js';
+import { track } from '../analytics.js';
 import { createExplorer, fileItem, group } from '../lib/explorer.js';
 
 const ROOT = 'C:\\Users\\Jessica\\Git';
@@ -52,6 +53,7 @@ export async function open({ wm, app, profile, openApp }) {
   }
 
   function showRepo(repo) {
+    track('content_view', { app_id: app.id, content_type: 'project', content_name: repo.name });
     ex.setBack(showList);
     ex.setAddress(`${ROOT}\\${repo.name}`, 'assets/icons/projects.svg');
     ex.setContent(h('div', { class: 'detail' },

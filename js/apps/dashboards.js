@@ -3,6 +3,7 @@
  * public embed (Power BI / Tableau Public / Looker Studio) in a lazy iframe.
  */
 import { h, fetchJSON, externalLink, safeUrl, isPlaceholder } from '../utils.js';
+import { track } from '../analytics.js';
 import { createExplorer } from '../lib/explorer.js';
 
 const ROOT = 'C:\\Users\\Jessica\\Dashboards';
@@ -34,6 +35,7 @@ export async function open({ wm, app }) {
   }
 
   function showDashboard(d) {
+    track('content_view', { app_id: app.id, content_type: 'dashboard', content_name: d.title });
     ex.setBack(showGallery);
     ex.setAddress(`${ROOT}\\${d.title}`, 'assets/icons/dashboards.svg');
     const url = !isPlaceholder(d.embedUrl) && safeUrl(d.embedUrl);

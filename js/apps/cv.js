@@ -9,7 +9,7 @@ export async function open({ wm, app, profile, openApp }) {
   const pdf = safeUrl(profile.cvPdf);
 
   const toolbar = h('div', { class: 'pad-toolbar' },
-    pdf && h('a', { class: 'btn btn-primary', href: pdf, download: '' },
+    pdf && h('a', { class: 'btn btn-primary', href: pdf, download: '', 'data-track': 'cv_download' },
       h('img', { src: 'assets/icons/download.svg', alt: '', width: 16, height: 16 }), 'Download PDF'),
     pdf && externalLink(pdf, 'Open PDF ↗', { class: 'btn' }),
     h('button', { class: 'btn', type: 'button', onClick: () => openApp('contact') }, 'Contact me'),

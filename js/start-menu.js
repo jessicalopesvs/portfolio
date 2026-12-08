@@ -17,7 +17,7 @@ export class StartMenu {
     const link = (label, href, iconSrc) => {
       const url = !isPlaceholder(href) && safeUrl(href);
       return url && h('a', {
-        class: 'sm-item', role: 'menuitem', href: url,
+        class: 'sm-item', role: 'menuitem', href: url, 'data-track': 'contact_click', 'data-track-label': label,
         ...(url.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' }),
         onClick: () => this.close(),
       }, h('img', { src: iconSrc, alt: '', width: 22, height: 22 }), h('span', {}, label));

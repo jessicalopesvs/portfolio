@@ -35,7 +35,8 @@ export function showConsentWizard({ profile = {}, config = {} }) {
       email ? ['Contact: ', h('a', { href: safeUrl(`mailto:${email}`) }, email), '.'] : 'Contact: see the Contact window on the desktop.'),
     section('What is collected, and why',
       `Only if you accept, this site loads Google Analytics 4${via} to understand how the portfolio is used: `,
-      'pages and programs opened, files downloaded, device and browser type, approximate location (country/city) ',
+      'pages and programs opened, buttons, links and menus clicked (their labels only, never what you type), files downloaded, ' +
+      'device and browser type, approximate location (country/city) ',
       'and how you arrived (e.g. a link from LinkedIn). Google Analytics 4 does not log or store IP addresses. ',
       'Google signals and ad personalisation are switched off. Nothing is used for advertising or sold.'),
     section('Cookies',

@@ -8,7 +8,7 @@ export function open({ wm, app, profile }) {
     const url = safeUrl(href);
     if (!url || isPlaceholder(href)) return null;
     return h('a', {
-      class: 'contact-row', href: url,
+      class: 'contact-row', href: url, 'data-track': 'contact_click', 'data-track-label': label,
       ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
     },
     h('img', { src: iconSrc, alt: '', width: 32, height: 32 }),
@@ -17,7 +17,7 @@ export function open({ wm, app, profile }) {
 
   const hasEmail = profile.email && !isPlaceholder(profile.email);
   const copyBtn = hasEmail && h('button', {
-    class: 'btn', type: 'button',
+    class: 'btn', type: 'button', 'data-track': 'contact_click', 'data-track-label': 'Copy e-mail',
     onClick: async () => {
       try {
         await navigator.clipboard.writeText(profile.email);
