@@ -146,7 +146,7 @@ Google's `<noscript>` iframe is left out on purpose, because it would load witho
 1. The container needs a **Google tag** with the GA4 ID `G-97JN0X0WEF`, firing on *Initialization – All Pages*. This is already set up.
 2. Import the interaction tracking into the container:
    - go to *Admin → Import Container*, choose `docs/gtm/interaction-tracking.json` and a **new workspace**, then pick **Merge → Rename conflicting**
-   - this creates 1 trigger, 1 GA4 Event tag and 8 Data Layer Variables (listed below)
+   - this creates 1 trigger, 1 GA4 Event tag and 13 Data Layer Variables (listed below)
 3. Test in **Preview** (Tag Assistant): click **Accept** in the wizard, click around the site, and check that *GA4 Event – Portfolio interactions* fires with its parameters. Then **Submit / Publish**.
 4. Don't add advertising or remarketing tags without first updating the privacy notice (`js/consent.js`) and raising `consentVersion`.
 
@@ -163,6 +163,15 @@ All of these are pushed to the `dataLayer` only after consent (`js/tracking.js` 
 | `cv_download` | "Download PDF" in the CV | `ui_element`, `ui_area`, `app_id` |
 | `contact_click` | e-mail, LinkedIn or GitHub links, or "Copy e-mail" | `ui_element`, `ui_area`, `app_id`, `link_domain` |
 | `game_start` | first "Click to play" | `app_id` |
+| `game_stage_start` | a stage starts (including retries) | `game_stage`, `game_difficulty` |
+| `game_burnout` | Jessica burns out (game over) | `game_stage`, `game_difficulty` |
+| `game_boss_defeated` | a boss is beaten | `game_stage`, `game_difficulty` |
+| `game_stage_clear` | a stage is cleared | `game_stage`, `game_difficulty`, `game_grade`, `game_seconds` |
+| `game_complete` | the last stage is cleared (she got the job) | `game_stage` |
+| `game_quit` | the player quits to the title | `game_stage` |
+| `game_menu` | a game menu screen opens (Settings, Controls, Credits, Degree, Pause) | `game_screen` |
+
+**The `game_*` events** come from the game itself (`job-seek-game/src/systems/portfolioBridge.js`). The game has no analytics of its own and sets no cookies: when it runs inside the portfolio, it posts each milestone to the page. `js/apps/game.js` accepts only messages from the game's iframe and origin, validates the name and every parameter, and forwards them through `track()`, so they're also only sent after consent. Played on its own, or embedded by another site, the game sends nothing.
 
 - **Values:** `ui_area` is one of desktop, start_menu, taskbar, window_controls, window_menu, window, notification or desktop_menu. `ui_element` is the button's label; e-mail addresses are replaced by `[email]`, labels are capped at 80 characters, and nothing typed is ever sent.
 - **Data attributes:**
@@ -172,7 +181,7 @@ All of these are pushed to the `dataLayer` only after consent (`js/tracking.js` 
 - **Not double-counted:** desktop icons and explorer items aren't sent as `ui_click`, because `open_app` and `content_view` already cover them.
 
 **In GA4**, register the parameters so they show up in reports:
-- go to *Admin → Custom definitions → Create custom dimension*, scope **Event**, for: `app_id`, `source`, `ui_element`, `ui_type`, `ui_area`, `link_domain`, `content_type`, `content_name`
+- go to *Admin → Custom definitions → Create custom dimension*, scope **Event**, for: `app_id`, `source`, `ui_element`, `ui_type`, `ui_area`, `link_domain`, `content_type`, `content_name`, `game_stage`, `game_difficulty`, `game_grade`, `game_screen`; for `game_seconds`, create a custom **metric** (unit: seconds)
 - optionally, under *Admin → Key events*, mark `cv_download` and `contact_click` as key events
 
 **In Google Analytics** (*Admin → Data collection and modification*), set:

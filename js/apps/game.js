@@ -22,6 +22,26 @@ const NATIVE_W = 480;
 const NATIVE_H = 270;
 const RATIO = NATIVE_W / NATIVE_H;
 const MSG_SOURCE = 'jessica-portfolio';
+
+/**
+ * Gameplay milestones posted by the game (its src/systems/portfolioBridge.js), forwarded
+ * to analytics — which only sends anything after consent. Everything is validated:
+ * the game is another site, so only known shapes get through.
+ */
+function trackGameEvent({ name, params }) {
+  if (typeof name !== 'string' || !/^game_[a-z_]{2,30}$/.test(name)) return;
+  const p = params && typeof params === 'object' ? params : {};
+  const word = (v) => (typeof v === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(v) ? v : undefined);
+  const int = (v, max) => (Number.isFinite(v) && v >= 0 && v <= max ? Math.round(v) : undefined);
+  track(name, {
+    app_id: 'game',
+    game_stage: int(p.stage, 99),
+    game_difficulty: word(p.difficulty),
+    game_grade: word(p.grade),
+    game_seconds: int(p.seconds, 86400),
+    game_screen: word(p.screen),
+  });
+}
 const GAME_SOURCE = 'job-seek-game';
 const CRT_KEY = 'jl-portfolio:crt'; // tube-monitor texture over the game ('0' = off)
 
@@ -96,6 +116,8 @@ function openDesktop({ wm, app, openApp, minimized }) {
       progress.setAttribute('aria-valuenow', String(Math.round(e.data.value * 100)));
     } else if (e.data.type === 'ready') {
       bar.style.width = '100%';
+    } else if (e.data.type === 'event') {
+      trackGameEvent(e.data);
     }
   };
   window.addEventListener('message', onMessage);

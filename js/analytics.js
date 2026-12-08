@@ -105,7 +105,8 @@ export function disableAnalytics(cfg) {
  * gtag: sent straight to GA4.
  */
 // GTM's data model keeps keys between pushes, so every event resets all known parameters.
-const PARAM_KEYS = ['app_id', 'source', 'ui_element', 'ui_type', 'ui_area', 'link_domain', 'content_type', 'content_name'];
+const PARAM_KEYS = ['app_id', 'source', 'ui_element', 'ui_type', 'ui_area', 'link_domain', 'content_type', 'content_name',
+  'game_stage', 'game_difficulty', 'game_grade', 'game_seconds', 'game_screen'];
 
 export function track(name, params = {}) {
   if (loaded === 'gtm') {
