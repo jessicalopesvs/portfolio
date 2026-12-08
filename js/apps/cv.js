@@ -4,9 +4,21 @@
  */
 import { h, fetchJSON, externalLink, safeUrl, isPlaceholder } from '../utils.js';
 
+/** The URL if it serves a real PDF, otherwise null. Add assets/cv.pdf and the buttons appear. */
+async function pdfIfAvailable(url) {
+  if (!url) return null;
+  try {
+    const res = await fetch(url, { method: 'HEAD' });
+    return res.ok && /pdf/i.test(res.headers.get('content-type') ?? '') ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function open({ wm, app, profile, openApp }) {
   const cv = await fetchJSON('data/cv.json');
-  const pdf = safeUrl(profile.cvPdf);
+  // Only offer the PDF if it really exists (a missing file would download the 404 HTML page).
+  const pdf = await pdfIfAvailable(safeUrl(profile.cvPdf));
 
   const toolbar = h('div', { class: 'pad-toolbar' },
     pdf && h('a', { class: 'btn btn-primary', href: pdf, download: '', 'data-track': 'cv_download' },

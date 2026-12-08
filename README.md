@@ -56,7 +56,7 @@ docs/job-seek-game-tasks.md  changes needed in the game repository
 | What | File |
 |---|---|
 | Name, role, bio, stack, languages, e-mail, LinkedIn, GitHub, CV path, photo | `data/profile.json` |
-| CV content (rendered as HTML) | `data/cv.json` + the PDF at `assets/cv.pdf` |
+| CV content (rendered as HTML) | `data/cv.json` + the PDF at `assets/cv.pdf` (the Download/Open PDF buttons only appear once that file exists) |
 | Programs on the desktop / Start menu, game URL, game controls & “About” | `data/apps.json` |
 | Articles | `data/articles.json` (+ Markdown files in `data/articles/`) |
 | Projects | generated in `data/repos.json`; configure in `data/repos.config.json` |
