@@ -7,7 +7,7 @@ media players or browsers. All visual assets below were made from scratch for th
 | Asset | Path | Author | Licence |
 |---|---|---|---|
 | Wallpaper (sky gradient, clouds, two hills — SVG) | `assets/wallpaper.svg` | Created for this project | Same licence as this repository |
-| Desktop & UI icons (game, cv, folder, articles, projects, playlist, dashboards, computer, contact, recycle-bin, txt, markdown, link, exe, zip, info, warning, error, start, favicon, user, briefcase, download, power, privacy — SVG) | `assets/icons/*.svg` | Created for this project | Same licence as this repository |
+| Desktop & UI icons (game, cv, folder, articles, projects, playlist, dashboards, computer, contact, recycle-bin, txt, markdown, link, exe, zip, info, warning, error, start, favicon, user, briefcase, download, power, privacy, browser — SVG) | `assets/icons/*.svg` | Created for this project | Same licence as this repository |
 | Window chrome, taskbar, start menu, progress bar, CRT texture (CSS) | `css/*.css` | Created for this project (no third-party theme) | Same licence as this repository |
 | Social preview | `assets/og-image.png` | Screenshot of this site | Same licence as this repository |
 | “Help Jessica Get a Job” (game, art, music) | loaded from the `job-seek-game` repository | Jéssica Lopes | See that repository |

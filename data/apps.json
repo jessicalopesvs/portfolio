@@ -31,7 +31,7 @@
     },
     { "id": "cv", "aliases": ["resume", "curriculum"], "title": "My CV", "icon": "assets/icons/cv.svg", "module": "cv" },
     { "id": "projects", "aliases": ["git", "repos", "github"], "title": "Git / Projects", "icon": "assets/icons/projects.svg", "module": "projects" },
-    { "id": "articles", "aliases": ["blog", "posts"], "title": "Articles", "icon": "assets/icons/articles.svg", "module": "articles" },
+    { "id": "articles", "aliases": ["blog", "posts", "jessysplorer", "browser"], "title": "Jessysplorer", "desktopTitle": "Articles", "icon": "assets/icons/browser.svg", "module": "articles" },
     { "id": "dashboards", "aliases": ["data", "bi"], "title": "Dashboards", "icon": "assets/icons/dashboards.svg", "module": "dashboards" },
     { "id": "about", "aliases": ["me", "computer", "my-computer"], "title": "About me", "desktopTitle": "My Computer", "icon": "assets/icons/computer.svg", "module": "about" },
     { "id": "playlist", "aliases": ["music", "jessamp"], "title": "JessAmp", "desktopTitle": "Playlist", "icon": "assets/icons/playlist.svg", "module": "playlist" },

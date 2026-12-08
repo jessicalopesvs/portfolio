@@ -58,7 +58,7 @@ docs/job-seek-game-tasks.md  changes needed in the game repository
 | Name, role, bio, stack, languages, e-mail, LinkedIn, GitHub, CV path, photo | `data/profile.json` |
 | CV content (rendered as HTML) | `data/cv.json` + the PDF at `assets/cv.pdf` (the Download/Open PDF buttons only appear once that file exists) |
 | Programs on the desktop / Start menu, game URL, game controls & “About” | `data/apps.json` |
-| Articles | `data/articles.json` (+ Markdown files in `data/articles/`) |
+| Articles (shown in the *Jessysplorer* browser) | `data/articles.json` (+ Markdown files in `data/articles/`) |
 | Projects | generated in `data/repos.json`; configure in `data/repos.config.json` |
 | Dashboards | `data/dashboards.json` |
 | Playlist (YouTube / YouTube Music playlist URL, or Spotify with play/pause only) | `data/playlist.json` |

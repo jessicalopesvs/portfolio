@@ -82,7 +82,7 @@ Tip: to see the boot screen again, clear site data (or remove `jl-portfolio:visi
 ## Programs
 
 - [ ] **My CV**: real, selectable text; **Download PDF** downloads `assets/cv.pdf`; links work.
-- [ ] **Articles**: the list is sorted by date; the tag filter works; Markdown articles open in the reader and **Back** returns; URL-only articles open in a new tab.
+- [ ] **Articles (Jessysplorer)**: the home page lists articles newest first. Clicking a title opens it in the browser and the address shows `jess://articles/<id>`. **Back** and **Forward** (also Alt+←/→), **Refresh** and **Home** work. The Links bar and the #tags open tag pages. Typing in the address bar and pressing Enter searches. An unknown `jess://articles/...` shows "This page cannot be displayed". The window title follows the page. URL-only articles open in a new tab.
 - [ ] **Git / Projects**: pinned repos come first; clicking shows details with the Repository and Live demo buttons.
 - [ ] **Dashboards**: the thumbnail grid shows; opening one lazy-loads its iframe; unconfigured ones show “Coming soon”.
 - [ ] **JessAmp**: nothing plays automatically; ▶ ❚❚ ■ ⏮ ⏭ control the YouTube player; the time display counts (click it to toggle remaining time); the seek bar and volume work; Shuffle/Rep toggle; the playlist editor lists the tracks with names and double-click plays one; PL hides/shows the editor; Z/X/C/V/B shortcuts work while the player has focus; ⏏ opens the playlist in YouTube Music.
