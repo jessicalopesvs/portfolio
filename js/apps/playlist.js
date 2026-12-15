@@ -1,13 +1,14 @@
 /**
  * Playlist — "JessAmp", a classic early-2000s media player skin (original artwork,
- * no third-party skin or logo) around a YouTube / YouTube Music playlist.
+ * no third-party skin or logo) around a Spotify or YouTube / YouTube Music playlist.
  *
  * Layout, like the classic players of the era:
  *   main panel  → LCD (state, time, spectrum, scrolling title, kbps/kHz),
  *                 volume, seek bar, transport (prev/play/pause/stop/next/eject),
  *                 shuffle/repeat, PL toggle
- *   video panel → the YouTube embed itself (it must stay visible: YouTube terms)
+ *   video panel → YouTube only: the embed itself (it must stay visible: YouTube terms)
  *   playlist editor → the tracks of the playlist; double-click plays one
+ *                     (with Spotify, its embed sits here and is the track list)
  *
  * The buttons drive the real player through the YouTube IFrame postMessage API
  * (no extra script). Nothing plays until the visitor presses play.
@@ -15,7 +16,7 @@
  *
  * Media coordination: playing → emit `media:playlist-play` (the game pauses);
  * the game taking focus → `media:game-focus` → we pause.
- * Spotify URLs still work, with only play/pause (their embed has no richer API).
+ * Spotify URLs have no video panel and only play/pause (their embed has no richer API).
  */
 import { h, on, emit, fetchJSON, externalLink, isPlaceholder, reducedMotion } from '../utils.js';
 
@@ -87,7 +88,7 @@ export async function open({ wm, app }) {
     class: `amp-tbtn ${cls}`, type: 'button', 'aria-label': label, title: key ? `${label} (${key})` : label,
     'aria-keyshortcuts': key, onClick,
   });
-  const volume = h('input', { class: 'amp-range amp-volume', type: 'range', min: 0, max: 100, value: st.volume, 'aria-label': 'Volume' });
+  const volume = h('input', { class: 'amp-range amp-volume', type: 'range', min: 0, max: 100, value: st.volume, 'aria-label': 'Volume', disabled: !isYT });
   const seek = h('input', { class: 'amp-range amp-seek', type: 'range', min: 0, max: 1000, value: 0, 'aria-label': 'Seek', disabled: !isYT });
   const shuffleBtn = h('button', { class: 'amp-toggle', type: 'button', 'aria-pressed': 'false', disabled: !isYT }, 'Shuffle');
   const repeatBtn = h('button', { class: 'amp-toggle amp-toggle-sm', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Repeat', disabled: !isYT }, 'Rep');
@@ -99,7 +100,7 @@ export async function open({ wm, app }) {
     iframe = h('iframe', {
       src: embed.src,
       title: `${cfg.title ?? 'Playlist'} — ${isYT ? 'YouTube' : 'Spotify'} player`,
-      allow: 'encrypted-media; clipboard-write; fullscreen; picture-in-picture',
+      allow: 'autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture',
       allowfullscreen: true,
     });
   }
@@ -126,7 +127,7 @@ export async function open({ wm, app }) {
   const plCount = h('span', { class: 'amp-pl-count' });
   const playlistPanel = h('section', { class: 'amp-pl', 'aria-label': 'Playlist editor' },
     h('div', { class: 'amp-strip' }, h('span', {}, 'Playlist editor')),
-    plList,
+    iframe && !isYT ? h('div', { class: 'amp-pl-embed' }, iframe) : plList,
     h('div', { class: 'amp-pl-foot' },
       externalLink(cfg.url, isYT ? 'Open in YouTube Music ↗' : 'Open in Spotify ↗', { class: 'amp-link' }),
       plCount));
@@ -155,7 +156,7 @@ export async function open({ wm, app }) {
     });
     if (!st.ids.length) {
       plList.replaceChildren(h('li', { class: 'amp-pl-empty' }, embed
-        ? (isYT ? 'Press play to load the track list.' : 'Track list available in the Spotify player above.')
+        ? 'Press play to load the track list.'
         : 'No playlist configured — add a URL to data/playlist.json.'));
     }
   }
@@ -333,11 +334,9 @@ export async function open({ wm, app }) {
         shuffleBtn, repeatBtn,
         h('span', { class: 'amp-badge', 'aria-hidden': 'true' }, 'J'))),
 
-    h('section', { class: `amp-video${isYT ? '' : ' amp-video-spotify'}`, 'aria-label': 'Video' },
-      h('div', { class: 'amp-strip' }, h('span', {}, isYT ? 'JessAmp video' : 'JessAmp')),
-      iframe
-        ? h('div', { class: 'amp-video-frame' }, iframe)
-        : h('div', { class: 'amp-video-frame amp-empty' }, h('p', {}, 'No playlist configured yet.'))),
+    isYT && h('section', { class: 'amp-video', 'aria-label': 'Video' },
+      h('div', { class: 'amp-strip' }, h('span', {}, 'JessAmp video')),
+      h('div', { class: 'amp-video-frame' }, iframe)),
 
     playlistPanel,
   );
@@ -360,7 +359,7 @@ export async function open({ wm, app }) {
 
   return wm.create({
     id: app.id, appId: app.id, title: app.title, icon: app.icon, content: root, className: 'jessamp-window',
-    width: app.width ?? 450, height: app.height ?? 700, maximizable: false,
+    width: app.width ?? 450, height: app.height ?? (isYT ? 700 : 560), maximizable: false,
     onClose: () => {
       window.removeEventListener('message', onMessage);
       clearInterval(listenTimer);

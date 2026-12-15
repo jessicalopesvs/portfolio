@@ -61,7 +61,7 @@ docs/job-seek-game-tasks.md  changes needed in the game repository
 | Articles (shown in the *Jessysplorer* browser) | `data/articles.json` (+ Markdown files in `data/articles/`) |
 | Projects | generated in `data/repos.json`; configure in `data/repos.config.json` |
 | Dashboards | `data/dashboards.json` |
-| Playlist (YouTube / YouTube Music playlist URL, or Spotify with play/pause only) | `data/playlist.json` |
+| Playlist (Spotify URL with play/pause only and no video panel, or YouTube / YouTube Music playlist URL) | `data/playlist.json` |
 | Recycle Bin easter eggs | `data/recycle-bin.json` |
 | Google Analytics ID + consent version | `data/analytics.json` |
 
