@@ -3,7 +3,7 @@
     {
       "id": "building-the-game",
       "title": "How I built “Help Jessica Get a Job”",
-      "date": "2026-11-20",
+      "date": "2026-12-15",
       "summary": "Phaser 3, Vite, Vitest and a lot of pixels: notes from building a game about job hunting.",
       "markdown": "data/articles/building-the-game.md",
       "tags": ["gamedev", "phaser", "javascript"]
