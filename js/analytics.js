@@ -1,6 +1,6 @@
 /**
  * Google Analytics, GDPR-friendly, through either:
- *   - Google Tag Manager  (data/analytics.json → gtmContainerId: "GTM-XXXXXXX"), or
+ *   - Google Tag Manager  (data/analytics.json → gtmContainerId: "GTM-XXXXXXX", or a list of IDs), or
  *   - GA4 gtag.js directly (data/analytics.json → measurementId: "G-XXXXXXXXXX")
  * If both are set, GTM wins (configure the GA4 tag inside the container).
  *
@@ -20,9 +20,12 @@ let loaded = null; // 'gtm' | 'gtag' | null
 export const isValidMeasurementId = (id) => !isPlaceholder(id) && /^G-[A-Z0-9]{4,}$/i.test(String(id ?? ''));
 export const isValidGtmId = (id) => !isPlaceholder(id) && /^GTM-[A-Z0-9]{4,}$/i.test(String(id ?? ''));
 
+/** The valid container IDs in `gtmContainerId` (one ID or a list). */
+const gtmIds = (cfg) => [cfg?.gtmContainerId].flat().filter(isValidGtmId);
+
 /** True when data/analytics.json has a usable GTM container or GA4 ID. */
-export const isAnalyticsConfigured = (cfg) => !!cfg && (isValidGtmId(cfg.gtmContainerId) || isValidMeasurementId(cfg.measurementId));
-export const usesGtm = (cfg) => isValidGtmId(cfg?.gtmContainerId);
+export const isAnalyticsConfigured = (cfg) => !!cfg && (usesGtm(cfg) || isValidMeasurementId(cfg.measurementId));
+export const usesGtm = (cfg) => gtmIds(cfg).length > 0;
 
 /** Stored choice ({ analytics: boolean, version, date }) or null when we must ask. */
 export function readConsent(version) {
@@ -70,7 +73,7 @@ export function enableAnalytics(cfg) {
   if (usesGtm(cfg)) {
     // Standard GTM snippet, without the <noscript> iframe (it would bypass consent).
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-    loadScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(cfg.gtmContainerId)}`);
+    for (const id of gtmIds(cfg)) loadScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`);
     loaded = 'gtm';
   } else {
     window.gtag('js', new Date());

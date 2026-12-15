@@ -1,5 +1,5 @@
 {
-  "gtmContainerId": "GTM-THR5BSTB",
+  "gtmContainerId": ["GTM-THR5BSTB", "GTM-5B92BH6G"],
   "measurementId": "",
   "consentVersion": 3,
   "retention": "14 months"

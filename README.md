@@ -138,6 +138,8 @@ With *Reduce motion* there is no flicker and no moving line.
 { "gtmContainerId": "GTM-XXXXXXX", "measurementId": "", "consentVersion": 1, "retention": "14 months" }
 ```
 
+`gtmContainerId` can also be a list, e.g. `["GTM-AAAAAAA", "GTM-BBBBBBB"]`: all containers load after consent and receive the same events. Put the GA4 event tag in only one of them, or every event is counted twice.
+
 Until one of them is filled in, there is no consent screen and nothing is tracked.
 Don't paste Google's snippet into `index.html`: the site injects the same `gtm.js` / `gtag.js` script itself, and only after consent.
 Google's `<noscript>` iframe is left out on purpose, because it would load without consent.
