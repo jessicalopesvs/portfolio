@@ -1,6 +1,10 @@
 # Why my portfolio is a desktop from the 2000s
 
-> Draft — edit this file in `data/articles/desktop-portfolio.md`.
+As a millennial watching Y2K trends come back, I feel deeply nostalgic. I'm happy to leave the low-rise jeans and bandanas to Gen Z. I just wanted to go back to the feeling of turning on my computer, putting some songs on and playing my favorite games. Some recruiters are fellow millennials, so I hope this site brings back that feeling for them too.
+
+![The portfolio desktop: green hills, blue sky, program icons and the game window open](assets/print_desktop.png)
+
+*The desktop, with “Help Jessica Get a Job” open*
 
 A portfolio has two jobs: show personality, and get out of the way of someone in a hurry. This one tries to do both.
 
@@ -10,7 +14,7 @@ Recruiters have very little time. So no matter what is open (even the game), the
 
 - a notification balloon that says **“Recruiter? Open my CV →”**
 - a briefcase icon in the system tray
-- the Start menu
+- the Start menu (okay, that one is two clicks)
 - a deep link: `#cv` opens it directly
 
 ## Built by hand
@@ -28,4 +32,19 @@ Projects, articles, dashboards and the playlist all come from files in `/data`. 
 - Every icon and window works with the keyboard (Tab, Enter, Esc)
 - Windows are labelled dialogs for screen readers
 - Animations respect `prefers-reduced-motion`
-- Without JavaScript you still get my name, role, links and CV
+- Without JavaScript you still get my name, role and links
+
+## Analytics, with permission
+
+I wanted to learn what works on this site and what doesn't, so I added Google Analytics. With GDPR in mind, I also built a consent window, styled as an early-2000s setup wizard. Analytics only loads if you accept, and you can change your mind at any time from the Start menu.
+
+![The Privacy Setup wizard over a greyed-out desktop, with Decline and Accept buttons](assets/concent_window.png)
+
+*The consent window, dressed up as a setup wizard*
+
+## What comes next
+
+- More regular blog posts
+- Dashboards and data analytics projects
+- Game updates
+- New wallpapers to choose from
