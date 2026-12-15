@@ -1,9 +1,9 @@
 {
   "name": "Jéssica Lopes",
-  "role": "Software Developer",
+  "role": "Developer & Data Analyst",
   "location": "Dublin, Ireland",
-  "availability": "Open to developer roles in Dublin and remote within Ireland.",
-  "email": "REPLACE_ME@example.com",
+  "availability": "Based in Dublin. Open to software development and data roles in Ireland or abroad, and happy to relocate.",
+  "email": "jessica.lopesvs@gmail.com",
   "linkedin": "https://www.linkedin.com/in/lopesjess/",
   "github": "https://github.com/jessicalopesvs",
   "cvPdf": "assets/cv.pdf",
@@ -15,6 +15,7 @@
   "stack": ["JavaScript", "HTML", "CSS", "Phaser 3", "Vite", "Vitest", "Git", "GitHub Actions"],
   "languages": [
     { "name": "Portuguese", "level": "Native" },
-    { "name": "English", "level": "Professional" }
+    { "name": "English", "level": "Professional" },
+    { "name": "Spanish", "level": "Conversational" }
   ]
 }

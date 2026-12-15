@@ -73,6 +73,9 @@ export function externalLink(url, label, attrs = {}) {
 /** True when a JSON value is still a template placeholder. */
 export const isPlaceholder = (value) => !value || /REPLACE/i.test(String(value));
 
+/** False while a data/dashboards.json entry is unfinished (TODO title or no embed URL yet). */
+export const isPublishedDashboard = (d) => !/\bTODO\b/.test(d.title ?? '') && !isPlaceholder(d.embedUrl);
+
 /* ----------------------------------------------------------------- data -- */
 
 const cache = new Map();

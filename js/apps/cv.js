@@ -38,7 +38,6 @@ export async function open({ wm, app, profile, openApp }) {
 
   const contacts = [
     profile.location && h('span', {}, profile.location),
-    profile.email && !isPlaceholder(profile.email) && h('a', { href: `mailto:${profile.email}` }, profile.email),
     profile.linkedin && !isPlaceholder(profile.linkedin) && externalLink(profile.linkedin, 'LinkedIn'),
     profile.github && externalLink(profile.github, 'GitHub'),
   ];
@@ -70,6 +69,8 @@ export async function open({ wm, app, profile, openApp }) {
       h('div', { class: 'cv-entry-head' },
         h('p', { class: 'cv-entry-title' }, h('strong', {}, ed.degree), ed.school && ` · ${ed.school}`),
         h('p', { class: 'cv-dates' }, [ed.start, ed.end].filter(Boolean).join(' – ')))))),
+
+    cv.certifications?.length > 0 && section('Certifications', h('p', {}, cv.certifications.join(' · '))),
 
     profile.languages?.length > 0 && section('Languages',
       h('p', {}, profile.languages.map((l) => `${l.name} (${l.level})`).join(' · '))),

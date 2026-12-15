@@ -2,7 +2,7 @@
  * Dashboards — thumbnail gallery from data/dashboards.json. Opening one loads its
  * public embed (Power BI / Tableau Public / Looker Studio) in a lazy iframe.
  */
-import { h, fetchJSON, externalLink, safeUrl, isPlaceholder } from '../utils.js';
+import { h, fetchJSON, externalLink, safeUrl, isPlaceholder, isPublishedDashboard } from '../utils.js';
 import { track } from '../analytics.js';
 import { createExplorer } from '../lib/explorer.js';
 
@@ -10,7 +10,8 @@ const ROOT = 'C:\\Users\\Jessica\\Dashboards';
 
 export async function open({ wm, app }) {
   const data = await fetchJSON('data/dashboards.json');
-  const items = data.dashboards ?? [];
+  // Unfinished entries are only visible in development.
+  const items = (data.dashboards ?? []).filter((d) => !import.meta.env.PROD || isPublishedDashboard(d));
   const ex = createExplorer({ address: ROOT });
 
   ex.setPane([

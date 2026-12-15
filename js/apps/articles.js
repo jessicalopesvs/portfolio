@@ -1,17 +1,37 @@
 /**
- * Articles in "Jessysplorer", an early-2000s style web browser.
+ * Articles in "Jessysplorer", a tabbed web browser in the style of Chrome.
  *
- * Pages: home (all articles), tag pages, search results and the article reader.
- * Back / Forward / Refresh / Home keep a real history; Alt+← / Alt+→ work too.
- * The address bar shows jess://articles/... and doubles as a search box.
- * Items with `markdown` open in the browser; items with only `url` open in a new tab.
+ * - Tab strip with "+" (new tab) and "×" (close); middle-click closes a tab.
+ *   Ctrl/Cmd-click or middle-click on an article or tag opens it in a background tab.
+ *   Closing the last tab closes the window, like a real browser.
+ * - Each tab keeps its own history (Back / Forward, also Alt+← / Alt+→), title and scroll.
+ * - Pages: new tab page, home (all articles), tag pages, search results, article reader,
+ *   "This page cannot be displayed".
+ * - The omnibox shows jess://articles/... and doubles as a search box.
+ * - A status bubble (bottom left) shows the link under the mouse and "Waiting for…" while loading.
+ * Items with `markdown` open in the browser; items with only `url` open in a new real tab.
  */
 import { h, fetchJSON, fetchText, formatDate, safeUrl, externalLink } from '../utils.js';
 import { track } from '../analytics.js';
 import { renderMarkdown } from '../lib/markdown.js';
 
 const SCHEME = 'jess://articles';
+const NEW_TAB_URL = 'jess://newtab';
 const NAME = 'Jessysplorer';
+const MAX_TABS = 10;
+
+/* Toolbar icons (inline SVG, trusted markup). */
+const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+const ICONS = {
+  back: svg('M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z'),
+  forward: svg('M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z'),
+  reload: svg('M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z'),
+  stop: svg('M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z'),
+  home: svg('M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'),
+  plus: svg('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z'),
+  close: svg('M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z'),
+  search: svg('M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z'),
+};
 
 export async function open({ wm, app, openApp, profile }) {
   const data = await fetchJSON('data/articles.json');
@@ -19,84 +39,249 @@ export async function open({ wm, app, openApp, profile }) {
   const tags = [...new Set(articles.flatMap((a) => a.tags ?? []))].sort();
   const byId = new Map(articles.map((a) => [a.id, a]));
 
-  /* --- history ------------------------------------------------------------------ */
-  // A page is { type: 'home' } | { type: 'tag', tag } | { type: 'search', q } | { type: 'article', id }
-  const history = [];
-  let index = -1;
+  // A page is { type: 'newtab' } | { type: 'home' } | { type: 'tag', tag } | { type: 'search', q }
+  //         | { type: 'article', id } | { type: 'missing', id }
+  // A tab is { id, history, index, title, loading, panel, tabEl, titleEl, faviconEl, loadSeq }
+  const tabs = [];
+  let active = null;
+  let nextTabId = 1;
   let win = null;
 
-  /* --- chrome ------------------------------------------------------------------- */
-  const tool = (cls, label, onClick, text) => h('button', {
-    class: `br-tool ${cls}`, type: 'button', 'aria-label': label, title: label, onClick,
-  }, h('span', { class: 'br-tool-icon', 'aria-hidden': 'true' }), text && h('span', { class: 'br-tool-text' }, text));
+  /* --- browser chrome ------------------------------------------------------------ */
+  const iconButton = (cls, label, iconSvg, onClick) => h('button', {
+    class: `ch-btn ${cls}`, type: 'button', 'aria-label': label, title: label, onClick,
+  }, h('span', { class: 'ch-btn-icon', html: iconSvg }));
 
-  const backBtn = tool('br-back', 'Back (Alt+Left)', () => go(index - 1), 'Back');
-  const fwdBtn = tool('br-forward', 'Forward (Alt+Right)', () => go(index + 1));
-  const refreshBtn = tool('br-refresh', 'Refresh', () => render(history[index]));
-  const homeBtn = tool('br-home', 'Home', () => navigate({ type: 'home' }));
-  const throbber = h('span', { class: 'br-throbber', 'aria-hidden': 'true' });
+  const tabList = h('div', { class: 'ch-tabs', role: 'tablist', 'aria-label': 'Tabs' });
+  const newTabBtn = iconButton('ch-newtab', 'New tab', ICONS.plus, () => addTab({ type: 'newtab' }));
+  const tabStrip = h('div', { class: 'ch-tabstrip' }, tabList, newTabBtn);
+
+  const backBtn = iconButton('ch-back', 'Back (Alt+Left)', ICONS.back, () => go(active.index - 1));
+  const fwdBtn = iconButton('ch-forward', 'Forward (Alt+Right)', ICONS.forward, () => go(active.index + 1));
+  const reloadBtn = iconButton('ch-reload', 'Reload', ICONS.reload, () => render(active, active.history[active.index]));
+  const homeBtn = iconButton('ch-home', 'Home', ICONS.home, () => navigate({ type: 'home' }));
 
   const address = h('input', {
-    class: 'br-address-input', type: 'text', value: SCHEME, spellcheck: 'false', autocomplete: 'off',
-    'aria-label': 'Address. Type to search the articles, then press Enter.',
+    class: 'ch-omnibox-input', type: 'text', value: SCHEME, spellcheck: 'false', autocomplete: 'off',
+    'aria-label': 'Address and search bar. Type to search the articles, then press Enter.',
+    onFocus: () => address.select(),
   });
-  const goBtn = h('button', { class: 'br-go', type: 'button', onClick: () => submitAddress() }, 'Go');
-  const addressForm = h('form', { class: 'br-addressbar', role: 'search', onSubmit: (e) => { e.preventDefault(); submitAddress(); } },
-    h('label', { class: 'br-address-label' }, 'Address'),
-    h('div', { class: 'br-address' }, h('img', { src: 'assets/icons/browser.svg', alt: '', width: 16, height: 16 }), address),
-    goBtn);
+  const omnibox = h('form', { class: 'ch-omnibox', role: 'search', onSubmit: (e) => { e.preventDefault(); submitAddress(); } },
+    h('span', { class: 'ch-omnibox-chip', title: 'You are viewing a page from Jessysplorer' },
+      h('img', { src: 'assets/icons/browser.svg', alt: '', width: 14, height: 14 })),
+    address);
 
-  const linksBar = h('nav', { class: 'br-links', 'aria-label': 'Links' },
-    h('span', { class: 'br-links-label' }, 'Links'),
-    tags.map((t) => h('button', { class: 'br-link', type: 'button', onClick: () => navigate({ type: 'tag', tag: t }) }, `#${t}`)),
-    h('span', { class: 'br-links-sep', 'aria-hidden': 'true' }),
-    h('button', { class: 'br-link', type: 'button', onClick: () => openApp('cv') }, 'My CV'),
-    h('button', { class: 'br-link', type: 'button', onClick: () => openApp('projects') }, 'Git / Projects'));
+  const toolbar = h('div', { class: 'ch-toolbar' }, backBtn, fwdBtn, reloadBtn, homeBtn, omnibox);
 
-  const page = h('div', { class: 'br-page', tabindex: '-1' });
-  const statusText = h('span', { class: 'br-status-text' }, 'Done');
-  const status = h('div', { class: 'br-status', 'aria-live': 'polite' },
-    h('img', { src: 'assets/icons/browser.svg', alt: '', width: 14, height: 14 }), statusText,
-    h('span', { class: 'br-status-zone' }, 'Internet'));
+  const bookmark = (label, onClick, href) => h('button', {
+    class: 'ch-bookmark', type: 'button', onClick, dataset: href ? { href } : {},
+  }, h('span', { class: 'ch-bookmark-icon', 'aria-hidden': 'true' }), label);
+  const bookmarks = h('nav', { class: 'ch-bookmarks', 'aria-label': 'Bookmarks' },
+    bookmark('Articles', () => navigate({ type: 'home' }), SCHEME),
+    tags.map((t) => bookmark(`#${t}`, () => navigate({ type: 'tag', tag: t }), `${SCHEME}?tag=${t}`)),
+    h('span', { class: 'ch-bookmarks-sep', 'aria-hidden': 'true' }),
+    bookmark('My CV', () => openApp('cv')),
+    bookmark('Git / Projects', () => openApp('projects')));
+
+  const viewport = h('div', { class: 'ch-viewport' });
+  const statusBubble = h('div', { class: 'ch-status', 'aria-live': 'polite' });
 
   const root = h('div', { class: 'browser' },
-    h('div', { class: 'br-toolbar' }, backBtn, fwdBtn, refreshBtn, homeBtn, h('span', { class: 'br-spacer' }), throbber),
-    addressForm,
-    linksBar,
-    page,
-    status);
+    tabStrip,
+    toolbar,
+    bookmarks,
+    h('div', { class: 'ch-content' }, viewport, statusBubble));
 
   root.addEventListener('keydown', (e) => {
     if (!e.altKey) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(active.index - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); go(active.index + 1); }
   });
+
+  // Status bubble: show where a link goes, like hovering a link in a real browser.
+  let hoverHref = '';
+  root.addEventListener('mouseover', (e) => {
+    const href = e.target.closest?.('[data-href]')?.dataset.href ?? '';
+    if (href !== hoverHref) { hoverHref = href; updateStatus(); }
+  });
+  root.addEventListener('mouseleave', () => { hoverHref = ''; updateStatus(); });
+
+  function updateStatus() {
+    const text = hoverHref || (active?.loading ? `Waiting for ${urlOf(active.history[active.index])}…` : '');
+    statusBubble.textContent = text;
+    statusBubble.classList.toggle('is-visible', Boolean(text));
+  }
+
+  /* --- tabs ---------------------------------------------------------------------- */
+  function addTab(firstPage, { background = false } = {}) {
+    if (tabs.length >= MAX_TABS) {
+      wm.messageBox({ title: NAME, icon: 'info', message: `That's a lot of tabs! Close one first (the limit is ${MAX_TABS}).` });
+      return null;
+    }
+    const id = nextTabId++;
+    const panel = h('div', {
+      class: 'ch-page', id: `${app.id}-tabpanel-${id}`, role: 'tabpanel', tabindex: '-1', hidden: true,
+    });
+    const faviconEl = h('span', { class: 'ch-tab-favicon', 'aria-hidden': 'true' });
+    const titleEl = h('span', { class: 'ch-tab-title' }, 'New Tab');
+    const tabBtn = h('button', {
+      class: 'ch-tab-main', type: 'button', role: 'tab', id: `${app.id}-tab-${id}`,
+      'aria-controls': panel.id, 'aria-selected': 'false', tabindex: '-1',
+      onClick: () => selectTab(tab),
+      onKeydown: (e) => onTabKey(e, tab),
+    }, faviconEl, titleEl);
+    const closeBtn = h('button', {
+      class: 'ch-tab-close', type: 'button', 'aria-label': 'Close tab', title: 'Close tab',
+      html: ICONS.close, onClick: (e) => { e.stopPropagation(); closeTab(tab); },
+    });
+    const tabEl = h('div', { class: 'ch-tab', role: 'presentation' }, tabBtn, closeBtn);
+    // Middle-click closes the tab.
+    tabEl.addEventListener('auxclick', (e) => { if (e.button === 1) { e.preventDefault(); closeTab(tab); } });
+    tabEl.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
+    panel.setAttribute('aria-labelledby', tabBtn.id);
+
+    const tab = { id, history: [], index: -1, title: 'New Tab', loading: false, panel, tabEl, tabBtn, titleEl, faviconEl, loadSeq: 0 };
+    tabs.push(tab);
+    tabList.append(tabEl);
+    viewport.append(panel);
+    newTabBtn.disabled = tabs.length >= MAX_TABS;
+
+    if (!background || !active) selectTab(tab);
+    navigateIn(tab, firstPage);
+    if (!background && firstPage.type === 'newtab') requestAnimationFrame(() => address.focus());
+    return tab;
+  }
+
+  function selectTab(tab) {
+    if (active === tab) return;
+    if (active) {
+      active.tabEl.classList.remove('is-active');
+      active.tabBtn.setAttribute('aria-selected', 'false');
+      active.tabBtn.tabIndex = -1;
+      active.panel.hidden = true;
+    }
+    active = tab;
+    tab.tabEl.classList.add('is-active');
+    tab.tabBtn.setAttribute('aria-selected', 'true');
+    tab.tabBtn.tabIndex = 0;
+    tab.panel.hidden = false;
+    tab.tabEl.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    syncChrome();
+  }
+
+  function closeTab(tab) {
+    const i = tabs.indexOf(tab);
+    if (i < 0) return;
+    if (tabs.length === 1) { wm.close(app.id); return; }
+    tabs.splice(i, 1);
+    tab.tabEl.remove();
+    tab.panel.remove();
+    newTabBtn.disabled = false;
+    if (active === tab) {
+      active = null;
+      const next = tabs[Math.min(i, tabs.length - 1)];
+      selectTab(next);
+      next.tabBtn.focus({ preventScroll: true });
+    }
+  }
+
+  function onTabKey(e, tab) {
+    const i = tabs.indexOf(tab);
+    let target = null;
+    if (e.key === 'ArrowRight') target = tabs[(i + 1) % tabs.length];
+    else if (e.key === 'ArrowLeft') target = tabs[(i - 1 + tabs.length) % tabs.length];
+    else if (e.key === 'Home') target = tabs[0];
+    else if (e.key === 'End') target = tabs[tabs.length - 1];
+    else if (e.key === 'Delete') { e.preventDefault(); closeTab(tab); return; }
+    if (target && !e.altKey) { e.preventDefault(); selectTab(target); target.tabBtn.focus(); }
+  }
+
+  /** Update the toolbar, omnibox and window title from the active tab. */
+  function syncChrome() {
+    if (!active) return;
+    const p = active.history[active.index];
+    backBtn.disabled = active.index <= 0;
+    fwdBtn.disabled = active.index >= active.history.length - 1;
+    if (p && document.activeElement !== address) address.value = p.type === 'newtab' ? '' : urlOf(p);
+    address.placeholder = 'Search the articles or type a jess:// address';
+    reloadBtn.querySelector('.ch-btn-icon').innerHTML = active.loading ? ICONS.stop : ICONS.reload;
+    reloadBtn.setAttribute('aria-label', active.loading ? 'Stop' : 'Reload');
+    reloadBtn.title = active.loading ? 'Stop' : 'Reload';
+    setWindowTitle(active.title);
+    updateStatus();
+  }
+
+  function setWindowTitle(text) {
+    const title = text && text !== 'New Tab' ? `${text} - ${NAME}` : NAME;
+    if (!win) return;
+    win.opts.title = title;
+    const el = win.el.querySelector('.title-text');
+    if (el) el.textContent = title;
+  }
+
+  function setTabTitle(tab, text) {
+    tab.title = text;
+    tab.titleEl.textContent = text;
+    tab.tabEl.title = text;
+    if (tab === active) setWindowTitle(text);
+  }
+
+  function setLoading(tab, on) {
+    tab.loading = on;
+    tab.tabEl.classList.toggle('is-loading', on);
+    if (tab === active) syncChrome();
+  }
 
   /* --- navigation --------------------------------------------------------------- */
   function urlOf(p) {
+    if (!p) return SCHEME;
+    if (p.type === 'newtab') return NEW_TAB_URL;
     if (p.type === 'article' || p.type === 'missing') return `${SCHEME}/${p.id}`;
     if (p.type === 'tag') return `${SCHEME}?tag=${p.tag}`;
     if (p.type === 'search') return `${SCHEME}?q=${p.q}`;
     return SCHEME;
   }
 
-  function navigate(p) {
-    history.splice(index + 1);
-    history.push(p);
-    index = history.length - 1;
-    render(p);
+  const navigate = (p) => navigateIn(active, p);
+
+  function navigateIn(tab, p) {
+    tab.history.splice(tab.index + 1);
+    tab.history.push(p);
+    tab.index = tab.history.length - 1;
+    render(tab, p);
   }
 
   function go(i) {
-    if (i < 0 || i >= history.length) return;
-    index = i;
-    render(history[i]);
+    if (i < 0 || i >= active.history.length) return;
+    active.index = i;
+    render(active, active.history[i]);
   }
+
+  /** Open a page in a new background tab (Ctrl/Cmd-click or middle-click). */
+  function openInNewTab(p) { addTab(p, { background: true }); }
+
+  /** Click handler for in-browser links: plain click navigates, modified click opens a tab. */
+  const linkTo = (p, before) => (e) => {
+    before?.();
+    if (e.ctrlKey || e.metaKey || e.button === 1) { e.preventDefault(); openInNewTab(p); }
+    else navigate(p);
+  };
+  const linkAttrs = (p, before) => {
+    const handler = linkTo(p, before);
+    return {
+      dataset: { href: urlOf(p) },
+      onClick: handler,
+      onAuxclick: (e) => { if (e.button === 1) handler(e); },
+      onMousedown: (e) => { if (e.button === 1) e.preventDefault(); },
+    };
+  };
 
   function submitAddress() {
     const text = address.value.trim();
+    address.blur();
     const id = text.replace(/^jess:\/\/articles\/?/i, '').replace(/^\//, '');
-    if (!text || text.toLowerCase() === SCHEME) navigate({ type: 'home' });
+    if (text.toLowerCase() === NEW_TAB_URL) navigate({ type: 'newtab' });
+    else if (!text || text.toLowerCase() === SCHEME) navigate({ type: 'home' });
     else if (byId.has(id)) navigate({ type: 'article', id });
     else if (/^jess:\/\/articles\/[^?]/i.test(text)) navigate({ type: 'missing', id });
     else {
@@ -105,73 +290,104 @@ export async function open({ wm, app, openApp, profile }) {
       else navigate({ type: 'search', q: text.replace(/^jess:\/\/articles\/?\??(q=)?/i, '') });
     }
   }
+  address.addEventListener('blur', () => syncChrome());
+  address.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); address.blur(); syncChrome(); }
+  });
 
-  function setTitle(text) {
-    const title = text ? `${text} - ${NAME}` : NAME;
-    if (!win) return;
-    win.opts.title = title;
-    const el = win.el.querySelector('.title-text');
-    if (el) el.textContent = title;
-  }
-
-  function setLoading(on) {
-    root.classList.toggle('is-loading', on);
-    if (on) statusText.textContent = 'Opening page…';
-  }
-
-  async function render(p) {
-    backBtn.disabled = index <= 0;
-    fwdBtn.disabled = index >= history.length - 1;
-    address.value = urlOf(p);
-    setLoading(true);
-    // A short beat so the throbber and "Opening page…" feel like a page load.
-    await new Promise((r) => setTimeout(r, 180));
+  async function render(tab, p) {
+    const seq = ++tab.loadSeq;
+    setLoading(tab, true);
+    if (tab === active) syncChrome();
+    if (p.type !== 'newtab') {
+      // A short beat so the spinner and "Waiting for…" feel like a page load.
+      await new Promise((r) => setTimeout(r, 180));
+      if (seq !== tab.loadSeq) return; // a newer navigation in this tab won
+    }
     try {
-      if (p.type === 'article') await showArticle(byId.get(p.id));
-      else if (p.type === 'missing') showError();
-      else if (p.type === 'tag') showList(articles.filter((a) => a.tags?.includes(p.tag)), `Tagged #${p.tag}`);
-      else if (p.type === 'search') showList(search(p.q), `Results for “${p.q}”`);
-      else showHome();
+      const view = await buildPage(tab, p);
+      if (seq !== tab.loadSeq) return;
+      tab.panel.replaceChildren(view);
     } catch (err) {
       console.error(err);
-      showError();
+      if (seq !== tab.loadSeq) return;
+      tab.panel.replaceChildren(errorPage(tab));
     }
-    setLoading(false);
-    page.scrollTop = 0;
+    setLoading(tab, false);
+    tab.panel.scrollTop = 0;
+    if (tab === active && p.type === 'article') tab.panel.focus({ preventScroll: true });
+  }
+
+  function buildPage(tab, p) {
+    if (p.type === 'newtab') return newTabPage(tab);
+    if (p.type === 'article') return articlePage(tab, byId.get(p.id));
+    if (p.type === 'missing') return errorPage(tab);
+    if (p.type === 'tag') return listPage(tab, articles.filter((a) => a.tags?.includes(p.tag)), `Tagged #${p.tag}`);
+    if (p.type === 'search') return listPage(tab, search(p.q), `Results for “${p.q}”`);
+    return homePage(tab);
   }
 
   /* --- pages -------------------------------------------------------------------- */
   const siteHeader = () => h('header', { class: 'br-site-header' },
-    h('p', { class: 'br-site-name' }, h('button', { class: 'link-button', type: 'button', onClick: () => navigate({ type: 'home' }) }, `${profile?.name ?? 'Jéssica Lopes'} · Notes`)),
+    h('p', { class: 'br-site-name' }, h('button', { class: 'link-button', type: 'button', ...linkAttrs({ type: 'home' }) }, `${profile?.name ?? 'Jéssica Lopes'} · Notes`)),
     h('p', { class: 'br-site-tagline' }, 'Writing about building things: games, front-ends and this very portfolio.'));
 
   const tagChips = (a) => (a.tags ?? []).map((t) => h('button', {
-    class: 'br-tag', type: 'button', onClick: () => navigate({ type: 'tag', tag: t }),
+    class: 'br-tag', type: 'button', ...linkAttrs({ type: 'tag', tag: t }),
   }, `#${t}`));
 
+  const articleLink = (a, cls, ...children) => {
+    const label = `${a.title}${a.markdown ? '' : ' (opens in a new tab)'}`;
+    if (!a.markdown) {
+      return h('button', {
+        class: cls, type: 'button', 'aria-label': label, dataset: { href: safeUrl(a.url) ?? '' },
+        onClick: () => openArticle(a),
+      }, ...children, ' ↗');
+    }
+    return h('button', { class: cls, type: 'button', 'aria-label': label, ...linkAttrs({ type: 'article', id: a.id }, () => trackView(a)) }, ...children);
+  };
+
   const card = (a) => h('article', { class: 'br-card' },
-    h('h2', { class: 'br-card-title' },
-      h('button', {
-        class: 'link-button', type: 'button', onClick: () => openArticle(a),
-        'aria-label': `${a.title}${a.markdown ? '' : ' (opens in a new tab)'}`,
-      }, a.title, a.markdown ? '' : ' ↗')),
+    h('h2', { class: 'br-card-title' }, articleLink(a, 'link-button', a.title)),
     h('p', { class: 'br-card-meta' }, formatDate(a.date)),
     a.summary && h('p', { class: 'br-card-summary' }, a.summary),
     h('p', { class: 'br-card-tags' }, tagChips(a)));
 
-  function showHome() {
-    setTitle('Articles');
-    page.replaceChildren(h('div', { class: 'br-site' }, siteHeader(),
-      articles.length ? articles.map(card) : h('p', { class: 'muted' }, 'No articles yet.')));
-    statusText.textContent = `Done · ${articles.length} article(s)`;
+  function newTabPage(tab) {
+    setTabTitle(tab, 'New Tab');
+    const q = h('input', {
+      class: 'ch-ntp-input', type: 'search', placeholder: 'Search the articles', 'aria-label': 'Search the articles',
+    });
+    const tile = (label, sub, attrs) => h('button', { class: 'ch-ntp-tile', type: 'button', ...attrs },
+      h('span', { class: 'ch-ntp-tile-icon', 'aria-hidden': 'true' }, label.replace('#', '').slice(0, 1).toUpperCase()),
+      h('span', { class: 'ch-ntp-tile-label' }, label),
+      sub && h('span', { class: 'sr-only' }, sub));
+    return h('div', { class: 'ch-ntp' },
+      h('h1', { class: 'ch-ntp-logo' }, NAME),
+      h('form', { class: 'ch-ntp-search', role: 'search', onSubmit: (e) => {
+        e.preventDefault();
+        const text = q.value.trim();
+        navigate(text ? { type: 'search', q: text } : { type: 'home' });
+      } }, h('span', { class: 'ch-ntp-search-icon', html: ICONS.search }), q),
+      h('div', { class: 'ch-ntp-tiles' },
+        tile('Articles', 'home page', linkAttrs({ type: 'home' })),
+        articles.filter((a) => a.markdown).slice(0, 3).map((a) =>
+          tile(a.title, 'article', linkAttrs({ type: 'article', id: a.id }, () => trackView(a)))),
+        tags.slice(0, 3).map((t) => tile(`#${t}`, 'tag', linkAttrs({ type: 'tag', tag: t }))),
+        tile('My CV', 'opens the CV', { onClick: () => openApp('cv') })));
   }
 
-  function showList(list, heading) {
-    setTitle(heading);
-    page.replaceChildren(h('div', { class: 'br-site' }, siteHeader(),
+  function homePage(tab) {
+    setTabTitle(tab, 'Articles');
+    return h('div', { class: 'br-site' }, siteHeader(),
+      articles.length ? articles.map(card) : h('p', { class: 'muted' }, 'No articles yet.'));
+  }
+
+  function listPage(tab, list, heading) {
+    setTabTitle(tab, heading);
+    return h('div', { class: 'br-site' }, siteHeader(),
       h('h1', { class: 'br-list-heading' }, heading),
-      list.length ? list.map(card) : h('p', { class: 'muted' }, 'Nothing found. Try another word, or go Home.')));
-    statusText.textContent = `Done · ${list.length} article(s)`;
+      list.length ? list.map(card) : h('p', { class: 'muted' }, 'Nothing found. Try another word, or go Home.'));
   }
 
   function search(q) {
@@ -179,34 +395,35 @@ export async function open({ wm, app, openApp, profile }) {
     return articles.filter((a) => [a.title, a.summary, ...(a.tags ?? [])].join(' ').toLowerCase().includes(needle));
   }
 
-  async function showArticle(a) {
-    if (!a) { showError(); return; }
+  async function articlePage(tab, a) {
+    if (!a) return errorPage(tab);
     const md = await fetchText(a.markdown);
-    setTitle(a.title);
-    statusText.textContent = 'Done';
-    page.replaceChildren(h('div', { class: 'br-site' }, siteHeader(),
+    setTabTitle(tab, a.title);
+    return h('div', { class: 'br-site' }, siteHeader(),
       h('article', { class: 'md-reader br-article' },
         h('p', { class: 'md-meta' }, formatDate(a.date), ' · ', tagChips(a)),
         h('div', { html: renderMarkdown(md) }),
         safeUrl(a.url) && h('p', { class: 'md-meta' }, externalLink(a.url, 'Also published here ↗'))),
       h('p', { class: 'br-article-foot' },
-        h('button', { class: 'link-button', type: 'button', onClick: () => navigate({ type: 'home' }) }, '← All articles'))));
-    page.focus({ preventScroll: true });
+        h('button', { class: 'link-button', type: 'button', ...linkAttrs({ type: 'home' }) }, '← All articles')));
   }
 
-  function showError() {
-    setTitle('Page not found');
-    page.replaceChildren(h('div', { class: 'br-site br-error' },
+  function errorPage(tab) {
+    setTabTitle(tab, 'Page not found');
+    return h('div', { class: 'br-site br-error' },
       h('h1', {}, 'This page cannot be displayed'),
       h('p', {}, 'The article you are looking for might have been moved, or the address is mistyped.'),
       h('ul', {},
-        h('li', {}, h('button', { class: 'link-button', type: 'button', onClick: () => navigate({ type: 'home' }) }, 'Go to the home page')),
-        h('li', {}, 'Click the ', h('strong', {}, 'Back'), ' button to try another link.'))));
-    statusText.textContent = 'Done';
+        h('li', {}, h('button', { class: 'link-button', type: 'button', ...linkAttrs({ type: 'home' }) }, 'Go to the home page')),
+        h('li', {}, 'Click the ', h('strong', {}, 'Back'), ' button to try another link.')));
+  }
+
+  function trackView(a) {
+    track('content_view', { app_id: app.id, content_type: a.markdown ? 'article' : 'article_external', content_name: a.title });
   }
 
   function openArticle(a) {
-    track('content_view', { app_id: app.id, content_type: a.markdown ? 'article' : 'article_external', content_name: a.title });
+    trackView(a);
     if (a.markdown) navigate({ type: 'article', id: a.id });
     else if (safeUrl(a.url)) window.open(safeUrl(a.url), '_blank', 'noopener');
   }
@@ -215,22 +432,25 @@ export async function open({ wm, app, openApp, profile }) {
   win = wm.create({
     id: app.id, appId: app.id, title: NAME, taskbarTitle: NAME, icon: app.icon, content: root,
     className: 'browser-window',
-    width: app.width ?? 820, height: app.height ?? 600,
+    width: app.width ?? 860, height: app.height ?? 620,
     menu: [
       { label: 'File', items: [
+        { label: 'New tab', action: () => addTab({ type: 'newtab' }) },
+        { label: 'Close tab', action: () => active && closeTab(active) },
+        '-',
         { label: 'Home', action: () => navigate({ type: 'home' }) },
         '-',
         { label: 'Close', action: () => wm.close(app.id) },
       ] },
-      { label: 'Favorites', items: articles.filter((a) => a.markdown).map((a) => ({ label: a.title, action: () => openArticle(a) })) },
+      { label: 'Bookmarks', items: articles.filter((a) => a.markdown).map((a) => ({ label: a.title, action: () => openArticle(a) })) },
       { label: 'Help', items: [
         { label: `About ${NAME}`, action: () => wm.messageBox({
           title: `About ${NAME}`, icon: 'info',
-          message: `${NAME} — a tiny pretend web browser for reading my articles. No tabs, no pop-ups, no plug-ins.`,
+          message: `${NAME} — a tiny pretend web browser for reading my articles. Tabs included: Ctrl-click or middle-click a link to open it in a new tab.`,
         }) },
       ] },
     ],
   });
-  navigate({ type: 'home' });
+  addTab({ type: 'home' });
   return win;
 }

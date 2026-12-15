@@ -82,12 +82,12 @@ Tip: to see the boot screen again, clear site data (or remove `jl-portfolio:visi
 ## Programs
 
 - [ ] **My CV**: real, selectable text; **Download PDF** downloads `assets/cv.pdf`; links work.
-- [ ] **Articles (Jessysplorer)**: the home page lists articles newest first. Clicking a title opens it in the browser and the address shows `jess://articles/<id>`. **Back** and **Forward** (also Alt+←/→), **Refresh** and **Home** work. The Links bar and the #tags open tag pages. Typing in the address bar and pressing Enter searches. An unknown `jess://articles/...` shows "This page cannot be displayed". The window title follows the page. URL-only articles open in a new tab.
+- [ ] **Articles (Jessysplorer)**: Chrome-style browser with tabs. The first tab lists articles newest first. Clicking a title opens it in the same tab and the address shows `jess://articles/<id>`. **+** opens a New Tab page (search box + shortcut tiles); **×** or middle-click closes a tab; closing the last tab closes the window. Ctrl/Cmd-click or middle-click on an article or tag opens it in a background tab. Each tab has its own **Back**/**Forward** (also Alt+←/→); **Reload** turns into **Stop** while loading and the tab icon spins. Hovering a link shows its address in the bubble at the bottom left. The bookmarks bar and the #tags open tag pages. Typing in the address bar and pressing Enter searches. An unknown `jess://articles/...` shows "This page cannot be displayed". The window title follows the active tab. URL-only articles open in a real new tab.
 - [ ] **Git / Projects**: pinned repos come first; clicking shows details with the Repository and Live demo buttons.
-- [ ] **Dashboards**: the thumbnail grid shows; opening one lazy-loads its iframe; unconfigured ones show “Coming soon”.
+- [ ] **Dashboards**: the thumbnail grid shows; opening one lazy-loads its iframe; unfinished ones (TODO title or no `embedUrl`) show “Coming soon” in `npm run dev` and are hidden in the production build. With none finished, the Dashboards icon is hidden too.
 - [ ] **JessAmp**: nothing plays automatically; ▶ ❚❚ ■ ⏮ ⏭ control the YouTube player; the time display counts (click it to toggle remaining time); the seek bar and volume work; Shuffle/Rep toggle; the playlist editor lists the tracks with names and double-click plays one; PL hides/shows the editor; Z/X/C/V/B shortcuts work while the player has focus; ⏏ opens the playlist in YouTube Music.
 - [ ] **About me**: the photo shows (or the placeholder avatar if `assets/photo.jpg` is missing).
-- [ ] **Contact**: the mailto link and **Copy e-mail** work; LinkedIn and GitHub open in a new tab.
+- [ ] **Contact** (desktop icon, Start menu, About me, CV) opens LinkedIn in a new tab; `/#contact` redirects to LinkedIn in the same tab.
 - [ ] **Recycle Bin**: the `.txt` file opens in Notepad; the `.exe` and `.zip` files show message boxes; **Empty** refuses.
 
 ## Mobile (< 768 px or touch-only)

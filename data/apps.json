@@ -35,7 +35,7 @@
     { "id": "dashboards", "aliases": ["data", "bi"], "title": "Dashboards", "icon": "assets/icons/dashboards.svg", "module": "dashboards" },
     { "id": "about", "aliases": ["me", "computer", "my-computer"], "title": "About me", "desktopTitle": "My Computer", "icon": "assets/icons/computer.svg", "module": "about" },
     { "id": "playlist", "aliases": ["music", "jessamp"], "title": "JessAmp", "desktopTitle": "Playlist", "icon": "assets/icons/playlist.svg", "module": "playlist" },
-    { "id": "contact", "aliases": ["email", "hire"], "title": "Contact", "icon": "assets/icons/contact.svg", "module": "contact" },
+    { "id": "contact", "aliases": ["email", "hire"], "title": "Contact", "icon": "assets/icons/contact.svg", "module": "contact", "profileLink": "linkedin" },
     { "id": "recycle-bin", "aliases": ["trash", "bin"], "title": "Recycle Bin", "icon": "assets/icons/recycle-bin.svg", "module": "recycle-bin", "startMenu": false }
   ]
 }

@@ -12,7 +12,7 @@ import { renderDesktopIcons } from './desktop-icons.js';
 import { readConsent, saveConsent, enableAnalytics, disableAnalytics, track, isAnalyticsConfigured } from './analytics.js';
 import { showConsentWizard } from './consent.js';
 import { initInteractionTracking, openSource } from './tracking.js';
-import { h, on, emit, fetchJSON, storage, isMobile, onMobileChange, reducedMotion, announce } from './utils.js';
+import { h, on, emit, fetchJSON, storage, isMobile, onMobileChange, reducedMotion, announce, safeUrl, isPlaceholder, isPublishedDashboard } from './utils.js';
 
 const VISITED_KEY = 'jl-portfolio:visited';
 const $ = (sel) => document.querySelector(sel);
@@ -34,6 +34,22 @@ let startMenu;
 
 const pending = new Map();
 
+/** The external URL an app goes straight to (`profileLink` in apps.json), or null if it opens a window. */
+const externalUrlOf = (app) => {
+  const url = app.profileLink && profile[app.profileLink];
+  return isPlaceholder(url) ? null : safeUrl(url);
+};
+
+/** Open a URL in a new tab; without a user click (e.g. a #contact deep link) pop-ups are blocked, so use this tab. */
+function goToExternal(app, url) {
+  track('contact_click', { ui_element: app.title, app_id: app.id, link_domain: new URL(url).hostname });
+  const tab = window.open(url, '_blank');
+  if (tab) tab.opener = null;
+  // Drop the hash, so "Back" returns to the desktop instead of redirecting again.
+  if (appFromHash() === app) history.replaceState(null, '', location.pathname + location.search);
+  if (!tab) location.assign(url);
+}
+
 /**
  * Open a program by id or alias. Opening something already open just focuses it.
  * @param {string} idOrAlias
@@ -42,6 +58,11 @@ const pending = new Map();
 async function openApp(idOrAlias, { minimized = false } = {}) {
   const app = registry.get(String(idOrAlias).toLowerCase());
   if (!app) return null;
+  const externalUrl = externalUrlOf(app);
+  if (externalUrl) {
+    goToExternal(app, externalUrl);
+    return null;
+  }
   if (wm.has(app.id)) {
     if (!minimized) wm.focus(app.id, { moveFocus: true });
     return wm.get(app.id);
@@ -220,6 +241,13 @@ function showFatal(err) {
   document.documentElement.classList.remove('js');
 }
 
+/** In production, drop the Dashboards program while every dashboard is still a TODO. */
+async function hideUnfinishedApps(list) {
+  if (!import.meta.env.PROD) return list;
+  const { dashboards = [] } = await fetchJSON('data/dashboards.json').catch(() => ({}));
+  return dashboards.some(isPublishedDashboard) ? list : list.filter((a) => a.id !== 'dashboards');
+}
+
 async function init() {
   syncMobileClass();
   onMobileChange(syncMobileClass);
@@ -228,7 +256,7 @@ async function init() {
 
   try {
     const [appsData, profileData] = await Promise.all([fetchJSON('data/apps.json'), fetchJSON('data/profile.json'), loadAnalyticsConfig()]);
-    apps = appsData.apps;
+    apps = await hideUnfinishedApps(appsData.apps);
     profile = profileData;
   } catch (err) {
     await booted;

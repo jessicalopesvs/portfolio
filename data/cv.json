@@ -1,16 +1,51 @@
 {
   "updated": "December 2026",
-  "summary": "TODO — two or three lines: who you are, what you build, and what kind of role you are looking for in Dublin.",
+  "summary": "Developer and data analyst in Dublin with an MSc in Artificial Intelligence (First Class Honours, National College of Ireland). I build web apps and backend services in JavaScript, Java and Python, and I make sure the data behind reports is clean and traceable to its source. I'm looking for software development or data roles in Ireland or abroad, and I'm happy to relocate.",
   "experience": [
     {
-      "role": "TODO Job title",
-      "company": "Company",
-      "location": "City",
-      "start": "2024",
+      "role": "Research Intern",
+      "company": "Early Learning Initiative, National College of Ireland",
+      "location": "Dublin, Ireland",
+      "start": "Nov 2025",
       "end": "Present",
       "bullets": [
-        "TODO — what you built, for whom, and the result (numbers help).",
-        "TODO — a second achievement."
+        "Collect, clean and validate data from community programmes across 2 Dublin areas, and maintain the participant databases the evaluation team reports from.",
+        "Automated recurring programme spreadsheets with Excel Power Query, so monthly files are refreshed in one step instead of being rebuilt by hand.",
+        "Reconcile participant records between spreadsheets and the central database under GDPR and data-protection rules, and write reports that feed programme strategy."
+      ]
+    },
+    {
+      "role": "Associate Consultant",
+      "company": "Version 1",
+      "location": "Dublin, Ireland",
+      "start": "Jan 2024",
+      "end": "Apr 2024",
+      "bullets": [
+        "Developed backend services and REST APIs in Java and Spring Boot, writing the SQL queries behind each endpoint.",
+        "Implemented authentication and authorisation on services handling customer data, and wrote JUnit tests for the main service classes.",
+        "Delivered in an Agile team with code review on every change."
+      ]
+    },
+    {
+      "role": "Courses and Events Manager",
+      "company": "IBPAD, Brazilian Institute of Research and Data Science",
+      "location": "Brasília, Brazil",
+      "start": "Jul 2016",
+      "end": "Dec 2021",
+      "bullets": [
+        "Managed data for 8,000+ learners in Microsoft Dynamics 365 CRM, reconciling it with e-commerce and finance records.",
+        "Raised course completion by 25% by agreeing shared definitions with 30 instructors and tracking them in one monthly report.",
+        "Increased course sales by 30% through e-commerce and campaign analysis, and cut event costs by 15%."
+      ]
+    },
+    {
+      "role": "Intern",
+      "company": "EMBRATUR, Brazilian Tourist Board",
+      "location": "Brasília, Brazil",
+      "start": "Aug 2013",
+      "end": "Jul 2015",
+      "bullets": [
+        "Improved event data accuracy by 30% by revamping the tracking system used for performance metrics."
       ]
     }
   ],
@@ -18,19 +53,41 @@
     {
       "name": "Help Jessica Get a Job",
       "url": "https://github.com/jessicalopesvs/job-seek-game",
-      "description": "2D pixel-art platformer built with Phaser 3 and Vite, tested with Vitest. Playable on this site."
+      "description": "2023 – present. 2D pixel-art run-and-gun about the job hunt, built with Phaser 3 and Vite, tested with Vitest and deployed with GitHub Actions. First version released December 2026 with Claude Code; still in active development. Playable on this site."
+    },
+    {
+      "name": "Ireland Employment Permits Data",
+      "description": "December 2026 – present. Reproducible data pipeline for Ireland's official employment permit statistics, 2016 to 2026, built with Claude Code. Turns 44 Excel files in three different layouts into validated tables, checks them against the totals in the source files, and compares tech permits with CSO job vacancy data. Python, pandas, pytest, with a GitHub Actions workflow for monthly updates."
     },
     {
       "name": "This portfolio",
       "url": "https://github.com/jessicalopesvs/portfolio",
-      "description": "A desktop from the 2000s in vanilla JavaScript: custom window manager, deep links, keyboard accessible, content driven by JSON, GitHub Actions for deploys and repo sync."
+      "description": "November 2026 – present. A desktop from the 2000s in vanilla JavaScript, built with Claude Code: custom window manager, deep links, keyboard accessible, content driven by JSON, GDPR consent before analytics, GitHub Actions for deploys and repo sync."
+    },
+    {
+      "name": "MSc research: emotion features for fake news detection",
+      "description": "2026. Tested whether emotion features help detect fake news in Brazilian Portuguese, comparing 4 frameworks with an XLM-R baseline across 7 corpora (~54,000 documents). Found no added value but better cross-corpus transfer, and exposed 13.1% duplicate records between two public benchmarks. Python, pandas, scikit-learn."
+    },
+    {
+      "name": "Voting System",
+      "url": "https://github.com/jessicalopesvs/VotingSystem",
+      "description": "2024. Event-driven asynchronous voting system designed for scalability and fault tolerance."
+    },
+    {
+      "name": "Alzheimer Report Symptoms Application",
+      "url": "https://github.com/jessicalopesvs/Alzheimer-app",
+      "description": "2022. Final year project: Java, Spring Boot and MySQL web app for caregivers to record symptoms and medication, crossing side effects with a drug interaction API."
     }
   ],
   "skills": {
-    "Languages": ["JavaScript", "HTML", "CSS"],
-    "Frameworks & tools": ["Phaser 3", "Vite", "Vitest", "Git", "GitHub Actions"]
+    "Languages": ["JavaScript", "TypeScript", "Java", "Python", "SQL", "HTML", "CSS"],
+    "Frameworks & tools": ["Phaser 3", "Vite", "Vitest", "pytest", "Spring Boot", "Angular", "React", "Git", "GitHub Actions", "Docker", "AWS", "Claude Code"],
+    "Data": ["Power BI", "Excel and Power Query", "pandas", "scikit-learn", "MySQL", "SQL Server", "Dynamics 365 CRM", "Data pipelines", "Data quality and validation", "GDPR"]
   },
   "education": [
-    { "degree": "TODO Degree / course", "school": "Institution", "start": "", "end": "" }
-  ]
+    { "degree": "MSc in Artificial Intelligence, First Class Honours", "school": "National College of Ireland", "start": "Sep 2025", "end": "Sep 2026" },
+    { "degree": "Bachelor of Science in Computer Science, First Class Honours, Dean's Honour List", "school": "National College of Ireland", "start": "Jan 2022", "end": "Apr 2023" },
+    { "degree": "Bachelor in Tourism", "school": "Universidade de Brasília, Brazil", "start": "Sep 2010", "end": "Jul 2015" }
+  ],
+  "certifications": ["AWS Certified Cloud Practitioner", "Cisco Cyber Threat Management"]
 }
