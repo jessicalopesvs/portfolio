@@ -2,7 +2,7 @@
 title: "GAME WIKI - Help Jessica Get a Job"
 date: 2026-12-16
 summary: "The villains, bosses and real job-hunt stories behind “Help Jessica Get a Job”, stage by stage."
-tags: [gamedev, storytelling]
+tags: [gamedev, storytelling, gamewiki]
 cover: ../../assets/game-wiki/title-screen.png
 ---
 
