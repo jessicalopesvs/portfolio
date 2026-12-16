@@ -12,7 +12,7 @@ Today, Jessysplorer (`js/apps/articles.js`) is a single-page browser that shows 
 - **Blog as the home page**
   - when Jessysplorer opens, the first tab shows the blog
   - **the layout is still to be designed** (we'll design it together): header, featured post, post list, tags, about box…
-  - the blog keeps reading from `data/articles.json` and `data/articles/*.md`
+  - the blog keeps reading from `data/articles/*.md`
 - **Portfolio of websites I've built**
   - each site I've built gets a page inside the browser, as if you were visiting it, opened in its own tab
   - a "Websites" page or bookmark folder (e.g. under *Favorites*) lists them, with screenshots, a short description, the stack and my role

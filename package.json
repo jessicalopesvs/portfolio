@@ -8,6 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "article:new": "node scripts/article-new.mjs",
+    "article:publish": "node scripts/article-publish.mjs",
     "update-repos": "node scripts/fetch-repos.mjs"
   },
   "devDependencies": {

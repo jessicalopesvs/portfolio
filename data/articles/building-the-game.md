@@ -1,10 +1,16 @@
-# How I built “Help Jessica Get a Job”
+---
+title: "How I built “Help Jessica Get a Job”"
+date: 2026-12-15
+summary: "Phaser 3, Vite, Vitest and a lot of pixels: notes from building a game about job hunting."
+tags: [gamedev, phaser, javascript]
+cover: ../../assets/blog_how_i_build_1.jpeg
+---
 
 Looking for a developer job can feel like a challenging platformer: you jump, you shoot your shot, you miss, you respawn and you try again. So I made it one. 
 
 My story is like that of many immigrants who leave their country to look for challenges far from home. Back in 2023 I had the idea for this game and started studying game mechanics, animation and pixel art, but life got in the way. After a master's degree and the advances in AI, it finally made it off the paper and into the IDE.
 
-![Notebook page with pencil sketches of enemies and a walk cycle](assets/blog_how_i_build_1.jpeg)
+![Notebook page with pencil sketches of enemies and a walk cycle](../../assets/blog_how_i_build_1.jpeg)
 
 *My 2023/24 notebook: early enemy sketches and an animation study*
 

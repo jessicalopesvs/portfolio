@@ -55,9 +55,9 @@ function goToExternal(app, url) {
 /**
  * Open a program by id or alias. Opening something already open just focuses it.
  * @param {string} idOrAlias
- * @param {{ minimized?: boolean }} [opts]
+ * @param {{ minimized?: boolean, path?: string }} [opts] `path`: what to show inside it (#articles/<path>)
  */
-async function openApp(idOrAlias, { minimized = false } = {}) {
+async function openApp(idOrAlias, { minimized = false, path = '' } = {}) {
   const app = registry.get(String(idOrAlias).toLowerCase());
   if (!app) return null;
   const externalUrl = externalUrlOf(app);
@@ -67,6 +67,7 @@ async function openApp(idOrAlias, { minimized = false } = {}) {
   }
   if (wm.has(app.id)) {
     if (!minimized) wm.focus(app.id, { moveFocus: true });
+    if (path) wm.get(app.id).opts.onPath?.(path);
     return wm.get(app.id);
   }
   if (pending.has(app.id)) return pending.get(app.id);
@@ -77,7 +78,7 @@ async function openApp(idOrAlias, { minimized = false } = {}) {
       const load = appModules[`./apps/${app.module}.js`];
       if (!load) throw new Error(`Unknown module "${app.module}"`);
       const mod = await load();
-      const win = await mod.open({ wm, app, profile, openApp, minimized });
+      const win = await mod.open({ wm, app, profile, openApp, minimized, path });
       if (!minimized) track('open_app', { app_id: app.id, source: openSource() });
       return win;
     } catch (err) {
@@ -144,25 +145,35 @@ function shutDown() {
 
 /* ---------------------------------------------------------- deep links -- */
 
+/** #cv → { id: 'cv', path: '' }; #articles/my-post → { id: 'articles', path: 'my-post' } */
+function readHash() {
+  let hash = location.hash.slice(1);
+  try { hash = decodeURIComponent(hash); } catch { /* malformed: use it as it is */ }
+  const [id, ...rest] = hash.toLowerCase().split('/');
+  return { id, path: rest.join('/') };
+}
+
 function appFromHash() {
-  const id = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  const { id } = readHash();
   return id ? registry.get(id) ?? null : null;
 }
 
 window.addEventListener('hashchange', () => {
   const app = appFromHash();
-  if (app) openApp(app.id);
+  if (app) openApp(app.id, { path: readHash().path });
 });
 
-// Keep the hash in sync with the active program so links can be shared (#cv, #projects…).
+// Keep the hash in sync with the active program so links can be shared (#cv, #articles/my-post…).
 on('wm:closed', ({ appId }) => track('close_app', { app_id: appId }));
 
 on('wm:change', ({ activeId }) => {
-  const appId = activeId && wm.get(activeId)?.opts.appId;
+  const opts = activeId ? wm.get(activeId)?.opts : null;
+  const appId = opts?.appId;
+  const hash = `#${opts?.hash ?? appId}`;
   if (appId === 'cv') document.querySelector('.balloon')?.remove(); // its job is done
   const anyOpen = wm.list().some((w) => !w.minimized);
   document.body.classList.toggle('has-windows', anyOpen);
-  if (appId && location.hash !== `#${appId}`) history.replaceState(null, '', `#${appId}`);
+  if (appId && location.hash !== hash) history.replaceState(null, '', hash);
   else if (!wm.windows.size && location.hash) history.replaceState(null, '', location.pathname + location.search);
 });
 
@@ -285,13 +296,14 @@ async function init() {
   initInteractionTracking();
 
   const target = appFromHash();
+  const { path } = readHash();
   if (isMobile()) {
     // No autoplaying multi-MB game on phones.
-    if (target) await openApp(target.id);
+    if (target) await openApp(target.id, { path });
   } else if (target && target.id !== 'game') {
     // Deep link: open the requested program; the game waits minimized (not loaded yet).
     await openApp('game', { minimized: true });
-    await openApp(target.id);
+    await openApp(target.id, { path });
   } else {
     await openApp('game');
   }

@@ -9,11 +9,13 @@
  *   "This page cannot be displayed".
  * - The omnibox shows jess://articles/... and doubles as a search box.
  * - A status bubble (bottom left) shows the link under the mouse and "Waiting for…" while loading.
+ * The site's own address follows the active tab (#articles/<id>), so an article can be shared.
  * Items with `markdown` open in the browser; items with only `url` open in a new real tab.
  */
-import { h, fetchJSON, fetchText, formatDate, safeUrl, externalLink } from '../utils.js';
+import { h, emit, fetchJSON, fetchText, formatDate, safeUrl, externalLink } from '../utils.js';
 import { track } from '../analytics.js';
 import { renderMarkdown } from '../lib/markdown.js';
+import { parseFrontmatter } from '../lib/frontmatter.js';
 
 const SCHEME = 'jess://articles';
 const NEW_TAB_URL = 'jess://newtab';
@@ -33,7 +35,7 @@ const ICONS = {
   search: svg('M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z'),
 };
 
-export async function open({ wm, app, openApp, profile }) {
+export async function open({ wm, app, openApp, profile, path }) {
   const data = await fetchJSON('data/articles.json');
   const articles = [...(data.articles ?? [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const tags = [...new Set(articles.flatMap((a) => a.tags ?? []))].sort();
@@ -209,6 +211,16 @@ export async function open({ wm, app, openApp, profile }) {
     reloadBtn.title = active.loading ? 'Stop' : 'Reload';
     setWindowTitle(active.title);
     updateStatus();
+    syncHash(p);
+  }
+
+  /** Tell the shell which address this window stands for (see `wm:change` in main.js). */
+  function syncHash(p) {
+    if (!win) return;
+    const hash = p?.type === 'article' ? `${app.id}/${p.id}` : app.id;
+    if (win.opts.hash === hash) return;
+    win.opts.hash = hash;
+    emit('wm:change', { activeId: wm.activeId });
   }
 
   function setWindowTitle(text) {
@@ -336,6 +348,9 @@ export async function open({ wm, app, openApp, profile }) {
     class: 'br-tag', type: 'button', ...linkAttrs({ type: 'tag', tag: t }),
   }, `#${t}`));
 
+  /** Drafts and scheduled articles only exist in `npm run dev`. */
+  const statusLabel = (a) => (a.status && a.status !== 'published' ? h('strong', {}, ` · ${a.status.toUpperCase()}`) : null);
+
   const articleLink = (a, cls, ...children) => {
     const label = `${a.title}${a.markdown ? '' : ' (opens in a new tab)'}`;
     if (!a.markdown) {
@@ -349,7 +364,7 @@ export async function open({ wm, app, openApp, profile }) {
 
   const card = (a) => h('article', { class: 'br-card' },
     h('h2', { class: 'br-card-title' }, articleLink(a, 'link-button', a.title)),
-    h('p', { class: 'br-card-meta' }, formatDate(a.date)),
+    h('p', { class: 'br-card-meta' }, formatDate(a.date), statusLabel(a)),
     a.summary && h('p', { class: 'br-card-summary' }, a.summary),
     h('p', { class: 'br-card-tags' }, tagChips(a)));
 
@@ -401,8 +416,9 @@ export async function open({ wm, app, openApp, profile }) {
     setTabTitle(tab, a.title);
     return h('div', { class: 'br-site' }, siteHeader(),
       h('article', { class: 'md-reader br-article' },
-        h('p', { class: 'md-meta' }, formatDate(a.date), ' · ', tagChips(a)),
-        h('div', { html: renderMarkdown(md) }),
+        h('p', { class: 'md-meta' }, formatDate(a.date), statusLabel(a), ' · ', tagChips(a)),
+        h('h1', {}, a.title),
+        h('div', { html: renderMarkdown(parseFrontmatter(md).body) }),
         safeUrl(a.url) && h('p', { class: 'md-meta' }, externalLink(a.url, 'Also published here ↗'))),
       h('p', { class: 'br-article-foot' },
         h('button', { class: 'link-button', type: 'button', ...linkAttrs({ type: 'home' }) }, '← All articles')));
@@ -451,6 +467,14 @@ export async function open({ wm, app, openApp, profile }) {
       ] },
     ],
   });
-  addTab({ type: 'home' });
+  /** Page for a shared address: #articles/<id>. */
+  const pageFromPath = (id) => {
+    const a = byId.get(id);
+    if (a && !a.markdown) return { type: 'home' };
+    if (a) trackView(a);
+    return { type: a ? 'article' : 'missing', id };
+  };
+  win.opts.onPath = (id) => navigate(pageFromPath(id));
+  addTab(path ? pageFromPath(path) : { type: 'home' });
   return win;
 }

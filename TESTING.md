@@ -59,6 +59,12 @@ Tip: to see the boot screen again, clear site data (or remove `jl-portfolio:visi
 - [ ] **Game → CRT effect on/off** toggles it, gives focus back to the game, and the choice survives a reload.
 - [ ] With *Reduce motion*: no flicker, no moving line.
 
+## Articles
+
+- [ ] `npm run dev` shows drafts and scheduled articles with a label; `npm run build && npm run preview` doesn't show them.
+- [ ] `/#articles/<id>` opens the article, and the address follows the active tab, Back and Home.
+- [ ] `/articles/<id>/` shows the text; with `?utm_source=test` it opens the article in the desktop and keeps the parameters.
+
 ## Analytics consent (with a real GA4 ID in data/analytics.json)
 
 - [ ] First visit: the screen turns grey and the **Privacy Setup Wizard** opens before any program; focus starts inside it and Tab stays inside it.

@@ -1,8 +1,14 @@
-# Why my portfolio is a desktop from the 2000s
+---
+title: "Why my portfolio is a desktop from the 2000s"
+date: 2026-12-04
+summary: "A playful shell with a serious rule: the CV is never more than one click away."
+tags: [frontend, accessibility, javascript]
+cover: ../../assets/print_desktop.png
+---
 
 As a millennial watching Y2K trends come back, I feel deeply nostalgic. I'm happy to leave the low-rise jeans and bandanas to Gen Z. I just wanted to go back to the feeling of turning on my computer, putting some songs on and playing my favorite games. Some recruiters are fellow millennials, so I hope this site brings back that feeling for them too.
 
-![The portfolio desktop: green hills, blue sky, program icons and the game window open](assets/print_desktop.png)
+![The portfolio desktop: green hills, blue sky, program icons and the game window open](../../assets/print_desktop.png)
 
 *The desktop, with “Help Jessica Get a Job” open*
 
@@ -38,7 +44,7 @@ Projects, articles, dashboards and the playlist all come from files in `/data`. 
 
 I wanted to learn what works on this site and what doesn't, so I added Google Analytics. With GDPR in mind, I also built a consent window, styled as an early-2000s setup wizard. Analytics only loads if you accept, and you can change your mind at any time from the Start menu.
 
-![The Privacy Setup wizard over a greyed-out desktop, with Decline and Accept buttons](assets/concent_window.png)
+![The Privacy Setup wizard over a greyed-out desktop, with Decline and Accept buttons](../../assets/concent_window.png)
 
 *The consent window, dressed up as a setup wizard*
 

@@ -43,10 +43,13 @@ js/
   tracking.js              interaction events (clicks, programs, content) for GTM / GA4
   utils.js                 DOM helper, event bus, fetch/storage helpers
   lib/explorer.js          shared "file explorer" layout
+  lib/frontmatter.js       reads the header of an article
   lib/markdown.js          tiny Markdown renderer for the article reader
   apps/*.js                one module per program (export `open(ctx)`)
 data/                      ← all content (edit these, not the code)
 assets/                    icons, wallpaper, cv.pdf, og-image.png, game-preview.webm
+scripts/article-*.mjs      create and publish articles
+scripts/lib/articles.mjs   reads and checks data/articles/*.md (also used by the build)
 scripts/fetch-repos.mjs    builds data/repos.json from the GitHub API
 .github/workflows/         deploy.yml, update-repos.yml
 docs/job-seek-game-tasks.md  changes needed in the game repository
@@ -59,7 +62,7 @@ docs/job-seek-game-tasks.md  changes needed in the game repository
 | Name, role, bio, stack, languages, e-mail, LinkedIn, GitHub, CV path, photo | `data/profile.json` |
 | CV content (rendered as HTML) | `data/cv.json` + the PDF at `assets/cv.pdf` (the Download/Open PDF buttons only appear once that file exists) |
 | Programs on the desktop / Start menu, game URL, game controls & “About” | `data/apps.json` |
-| Articles (shown in the *Jessysplorer* browser) | `data/articles.json` (+ Markdown files in `data/articles/`) |
+| Articles (shown in the *Jessysplorer* browser) | `data/articles/*.md`, see [Add an article](#add-an-article) |
 | Projects | generated in `data/repos.json`; configure in `data/repos.config.json` |
 | Dashboards | `data/dashboards.json` |
 | Playlist (Spotify URL with play/pause only and no video panel, or YouTube / YouTube Music playlist URL) | `data/playlist.json` |
@@ -71,22 +74,36 @@ Values containing `REPLACE_ME` are treated as “not configured” and hidden fr
 
 ### Add an article
 
-Add an entry to `data/articles.json`:
+Each article is one file in `data/articles/`; the file name is its id and address.
 
-```json
-{
-  "id": "my-new-post",
-  "title": "My new post",
-  "date": "2027-01-15",
-  "summary": "One line that makes people want to click.",
-  "markdown": "data/articles/my-new-post.md",
-  "url": "https://dev.to/…",
-  "tags": ["javascript"]
-}
+```bash
+npm run article:new -- "My new post"       # creates data/articles/my-new-post.md as a draft
+npm run dev                                # shows everything, drafts and scheduled included
+npm run article:publish -- my-new-post     # checks, asks, commits only the article + its images, pushes
 ```
 
-- With `markdown`, the article opens in the built-in reader. If `url` is set too, the reader links to it.
-- With only `url`, it opens in a new tab.
+```markdown
+---
+title: "My new post"
+date: 2027-01-15
+summary: One line that makes people want to click.
+tags: [javascript]
+cover: ../../assets/articles/my-new-post/cover.png
+draft: true
+---
+
+Text…
+
+![Description](../../assets/articles/my-new-post/photo.png)
+```
+
+- The title comes from the header, so don't repeat it as `# Title` in the text.
+- `cover` (optional) is the picture of the link preview; without it, `assets/og-image.png` is used.
+- `url` (optional) links to the same article elsewhere. With a `url` and no text, the article opens in a new tab.
+- **Drafts** (`draft: true`) are never on the site. **Scheduled** articles (a future `date`) appear in the first daily deploy of that day.
+  The repository is public, so both can be read on GitHub once committed.
+- To update an article that is online, edit it and run `article:publish` again.
+- **Links:** `/#articles/<id>` opens it in the desktop. `/articles/<id>/` is the one to share: it has its own preview, and with `utm_` parameters it forwards to the desktop (where consent and analytics live).
 
 ### Add or pin a project
 
