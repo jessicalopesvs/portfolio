@@ -43,6 +43,9 @@ Tip: to see the boot screen again, clear site data (or remove `jl-portfolio:visi
 - [ ] Icons can be dragged anywhere on the desktop; releasing a drag does **not** open the program.
 - [ ] Reloading keeps the icons where they were left (positions are saved in localStorage).
 - [ ] Right-click on the empty desktop → **Shuffle icons** / **Line up icons** work.
+- [ ] Every reload shows a different wallpaper while **Random on every visit** is checked.
+- [ ] The wallpaper icon in the tray (left or right click) and the desktop right-click menu both offer **Next wallpaper**, the list and **Random on every visit**.
+- [ ] Picking a wallpaper unchecks random, and it is still there after a reload.
 - [ ] Start menu lists every program; clicking outside or pressing Esc closes it.
 - [ ] **Shut down** → “It is now safe to turn off your computer” → **Turn it back on** works.
 - [ ] The tray clock shows the real time and the full date on hover.

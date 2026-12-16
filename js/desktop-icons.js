@@ -5,7 +5,7 @@
  *  - free placement: drag any icon anywhere with the mouse/pen
  *  - positions are remembered (localStorage), stored as fractions of the desktop
  *    size so they survive browser resizes
- *  - right-click on the empty desktop: "Shuffle icons" / "Line up icons"
+ *  - right-click on the empty desktop: "Shuffle icons" / "Line up icons" + wallpaper options
  *  - mobile: a plain grid, no dragging (CSS ignores the stored positions)
  *
  * Interaction: click selects, double-click (or Enter) opens, tap opens on touch/mobile.
@@ -29,7 +29,7 @@ function loadPositions() {
   try { return JSON.parse(storage.get(STORAGE_KEY)) ?? {}; } catch { return {}; }
 }
 
-export function renderDesktopIcons({ list, desktop, apps, openApp, wm }) {
+export function renderDesktopIcons({ list, desktop, apps, openApp, wm, extraMenuItems }) {
   /** appId -> { fx, fy } (0..1 of the free space) */
   let positions = loadPositions();
   let z = 1;
@@ -215,9 +215,12 @@ export function renderDesktopIcons({ list, desktop, apps, openApp, wm }) {
       class: 'menu-item', type: 'button', role: 'menuitem',
       onClick: () => { closeMenu(); action(); },
     }, label);
+    const extra = extraMenuItems?.(closeMenu) ?? [];
     menu = h('div', { class: 'menu-dropdown desktop-menu', role: 'menu', 'aria-label': 'Desktop' },
       item('Shuffle icons', shuffle),
-      item('Line up icons', lineUp));
+      item('Line up icons', lineUp),
+      extra.length > 0 && h('div', { class: 'menu-sep', role: 'separator' }),
+      extra);
     desktop.append(menu);
     menu.style.left = `${clamp(e.clientX, 0, desktop.clientWidth - menu.offsetWidth)}px`;
     menu.style.top = `${clamp(e.clientY, 0, desktop.clientHeight - menu.offsetHeight)}px`;

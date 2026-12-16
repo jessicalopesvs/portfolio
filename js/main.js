@@ -9,6 +9,7 @@ import { WindowManager } from './window-manager.js';
 import { Taskbar, startClock, showBalloon } from './taskbar.js';
 import { StartMenu } from './start-menu.js';
 import { renderDesktopIcons } from './desktop-icons.js';
+import { initWallpaper } from './wallpaper.js';
 import { readConsent, saveConsent, enableAnalytics, disableAnalytics, track, isAnalyticsConfigured } from './analytics.js';
 import { showConsentWizard } from './consent.js';
 import { initInteractionTracking, openSource } from './tracking.js';
@@ -23,6 +24,7 @@ const appModules = import.meta.glob('./apps/*.js');
 const wm = new WindowManager($('#windows'));
 new Taskbar({ container: $('#taskbar-buttons'), wm });
 startClock($('#clock'));
+const wallpaperMenuItems = initWallpaper({ desktop: $('#desktop'), button: $('#tray-wallpaper') });
 
 /** id/alias -> app entry from data/apps.json */
 const registry = new Map();
@@ -269,7 +271,7 @@ async function init() {
     for (const alias of app.aliases ?? []) registry.set(alias.toLowerCase(), app);
   }
 
-  renderDesktopIcons({ list: $('#desktop-icons'), desktop: $('#desktop'), apps, openApp, wm });
+  renderDesktopIcons({ list: $('#desktop-icons'), desktop: $('#desktop'), apps, openApp, wm, extraMenuItems: wallpaperMenuItems });
   startMenu = new StartMenu({
     button: $('#start-button'), menu: $('#start-menu'), apps, profile, openApp, onShutdown: shutDown, onPrivacy: askConsent,
   });

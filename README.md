@@ -37,6 +37,7 @@ js/
   taskbar.js               taskbar buttons, clock, tray balloon
   start-menu.js            start menu + shut down
   desktop-icons.js         draggable icons, random first layout, saved positions, right-click menu
+  wallpaper.js             random / chosen wallpaper, tray menu
   analytics.js             GA4 loader (only after consent), opt-out, custom events
   consent.js               "Privacy Setup Wizard" consent dialog (GDPR)
   tracking.js              interaction events (clicks, programs, content) for GTM / GA4
@@ -62,6 +63,7 @@ docs/job-seek-game-tasks.md  changes needed in the game repository
 | Projects | generated in `data/repos.json`; configure in `data/repos.config.json` |
 | Dashboards | `data/dashboards.json` |
 | Playlist (Spotify URL with play/pause only and no video panel, or YouTube / YouTube Music playlist URL) | `data/playlist.json` |
+| Desktop wallpapers (`logo: true` = a logo on a plain `color`, shown whole on phones; `light: true` = dark icon labels) | `data/wallpapers.json` + images in `assets/desktop_wallpaper/` |
 | Recycle Bin easter eggs | `data/recycle-bin.json` |
 | Google Analytics ID + consent version | `data/analytics.json` |
 

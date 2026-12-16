@@ -42,6 +42,9 @@ body.is-loading .desktop { cursor: progress; }
 /* Right-click menu on the empty desktop */
 .desktop-menu { display: block; position: absolute; z-index: 99999; }
 
+/* Wallpaper menu above its tray icon */
+.tray-menu { display: block; position: fixed; top: auto; bottom: calc(var(--taskbar-h) + 2px); z-index: 9500; }
+
 .desktop-icon {
   width: 88px; height: 92px; padding: 4px 2px;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -57,6 +60,8 @@ body.is-loading .desktop { cursor: progress; }
   text-shadow: 1px 1px 1px rgba(0, 0, 0, .9), 0 0 3px rgba(0, 0, 0, .8);
   overflow-wrap: anywhere;
 }
+/* Dark labels on light wallpapers (selected ones stay white on blue). */
+.wallpaper-light .desktop-icon:not(.selected, :focus-visible) .desktop-icon-label { color: #00203c; text-shadow: none; }
 .desktop-icon.selected img { filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, .35)) brightness(.75) sepia(.4) hue-rotate(180deg) saturate(2.5); }
 .desktop-icon.selected .desktop-icon-label,
 .desktop-icon:focus-visible .desktop-icon-label { background: #0b61ff; text-shadow: none; }
@@ -220,6 +225,8 @@ body.is-loading .desktop { cursor: progress; }
 
 /* ----------------------------------------------------------------- mobile -- */
 
+/* Wallpapers that are a logo on a plain colour: show the whole logo on narrow screens. */
+.is-mobile .desktop.wallpaper-logo { background-size: contain; }
 .is-mobile .desktop-icons {
   position: static; height: 100%; overflow: auto;
   display: grid; grid-auto-rows: max-content;

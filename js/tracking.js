@@ -22,7 +22,7 @@ import { track } from './analytics.js';
 const AREAS = [
   ['.consent-backdrop', null], // never track the consent wizard itself
   ['#start-menu', 'start_menu'],
-  ['#taskbar', 'taskbar'],
+  ['#taskbar, .tray-menu', 'taskbar'],
   ['.desktop-menu', 'desktop_menu'],
   ['#desktop-icons', 'desktop'],
   ['.balloon', 'notification'],
@@ -52,7 +52,7 @@ function labelOf(el) {
 
 function typeOf(el) {
   if (el.closest('.desktop-icon')) return 'icon';
-  if (el.getAttribute('role') === 'menuitem') return 'menu_item';
+  if (el.getAttribute('role')?.startsWith('menuitem')) return 'menu_item';
   if (el.matches('a[href]')) return 'link';
   return 'button';
 }

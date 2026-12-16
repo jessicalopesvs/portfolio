@@ -1,0 +1,8 @@
+{
+  "wallpapers": [
+    { "id": "stars", "title": "Stars", "src": "assets/desktop_wallpaper/1.webp", "color": "#f8dcbf", "logo": true, "light": true },
+    { "id": "y2k", "title": "Y2K chrome", "src": "assets/desktop_wallpaper/2.webp", "color": "#ee9a6a" },
+    { "id": "checkers", "title": "Checkers", "src": "assets/desktop_wallpaper/3.webp", "color": "#000000", "logo": true },
+    { "id": "hills", "title": "Green hills", "src": "assets/wallpaper.svg", "color": "#5a8fd8" }
+  ]
+}

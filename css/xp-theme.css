@@ -147,6 +147,7 @@ kbd {
   border: 0; background: none; text-align: left; white-space: nowrap; cursor: default;
 }
 .menu-item:hover, .menu-item:focus-visible { background: var(--c-select); color: #fff; outline: none; }
+.menu-item[aria-checked="true"]::before { content: "✓"; float: left; width: 14px; margin-left: -14px; }
 .menu-sep { height: 1px; margin: 3px 1px; background: #aca899; }
 
 /* ---------------------------------------------------------- reduced motion -- */
