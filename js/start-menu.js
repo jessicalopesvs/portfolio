@@ -26,11 +26,14 @@ export class StartMenu {
     const byId = (id) => apps.find((a) => a.id === id);
     const quick = ['cv', 'projects', 'contact'].map(byId).filter(Boolean);
 
+    const photo = h('img', { src: profile.photo || 'assets/icons/user.svg', alt: '', width: 44, height: 44 });
+    photo.addEventListener('error', () => { photo.src = 'assets/icons/user.svg'; }, { once: true });
+
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'Start menu');
     menu.replaceChildren(
       h('div', { class: 'sm-header' },
-        h('img', { src: 'assets/icons/user.svg', alt: '', width: 44, height: 44 }),
+        photo,
         h('span', {}, profile.name ?? 'Jéssica Lopes')),
       h('div', { class: 'sm-body' },
         h('div', { class: 'sm-left' }, apps.filter((a) => a.startMenu !== false).map(item)),

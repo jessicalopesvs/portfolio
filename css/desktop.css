@@ -140,7 +140,7 @@ body.is-loading .desktop { cursor: progress; }
   background: linear-gradient(180deg, #1868ce 0%, #0e60cb 15%, #1667cf 35%, #2476dc 60%, #3786e5 80%, #4791eb 100%);
   color: #fff; font: bold 15px var(--font-title); text-shadow: 1px 1px 2px rgba(0, 0, 0, .5);
 }
-.sm-header img { border: 2px solid #fff; border-radius: 4px; background: #cfe0f7; }
+.sm-header img { object-fit: cover; border: 2px solid #fff; border-radius: 4px; background: #cfe0f7; }
 .sm-body { display: flex; border-top: 2px solid #f39a3a; }
 .sm-left { flex: 1 1 56%; padding: 6px 0; }
 .sm-right { flex: 1 1 44%; padding: 6px 0; background: #d3e5fa; border-left: 1px solid #95bdee; }
