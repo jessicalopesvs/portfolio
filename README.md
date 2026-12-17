@@ -167,22 +167,27 @@ Google's `<noscript>` iframe is left out on purpose, because it would load witho
 1. The container needs a **Google tag** with the GA4 ID `G-97JN0X0WEF`, firing on *Initialization – All Pages*. This is already set up.
 2. Import the interaction tracking into the container:
    - go to *Admin → Import Container*, choose `docs/gtm/interaction-tracking.json` and a **new workspace**, then pick **Merge → Rename conflicting**
-   - this creates 1 trigger, 1 GA4 Event tag and 13 Data Layer Variables (listed below)
+   - this creates 1 trigger, 1 GA4 Event tag and 15 Data Layer Variables (listed below)
+   - **updating** a container that already has them: import the same file with **Merge → Overwrite conflicting tags, triggers and variables**, so the trigger and tag are replaced instead of duplicated
 3. Test in **Preview** (Tag Assistant): click **Accept** in the wizard, click around the site, and check that *GA4 Event – Portfolio interactions* fires with its parameters. Then **Submit / Publish**.
 4. Don't add advertising or remarketing tags without first updating the privacy notice (`js/consent.js`) and raising `consentVersion`.
 
 ### Tracked events
 
-All of these are pushed to the `dataLayer` only after consent (`js/tracking.js` and `js/analytics.js`).
+All of these are pushed to the `dataLayer` only after consent (`js/tracking.js`, `js/engagement.js` and `js/analytics.js`).
 
 | Event | When | Parameters |
 |---|---|---|
-| `ui_click` | any button, link or menu item (new UI is tracked automatically) | `ui_element`, `ui_type`, `ui_area`, `app_id`, `link_domain` |
+| `ui_click` | any button, link or menu item (new UI is tracked automatically) | `ui_element`, `ui_type`, `ui_area`, `app_id`, `link_domain`, `content_type`, `content_name` |
 | `open_app` | a program opens | `app_id`, `source` (desktop, start_menu, taskbar, window, notification, deep_link, auto) |
 | `close_app` | a window is closed | `app_id` |
+| `app_engagement` | a window closes, or the visitor leaves the browser tab | `app_id`, `engaged_seconds` |
 | `content_view` | an article, project or dashboard is opened | `app_id`, `content_type`, `content_name` |
-| `cv_download` | "Download PDF" in the CV | `ui_element`, `ui_area`, `app_id` |
-| `contact_click` | e-mail, LinkedIn or GitHub links, or "Copy e-mail" | `ui_element`, `ui_area`, `app_id`, `link_domain` |
+| `content_scroll` | an article, project, the CV or About me is scrolled to 25, 50, 75, 90 or 100% (once each per view) | `app_id`, `content_type`, `content_name`, `percent_scrolled` |
+| `content_read` | reached 90% **and** stayed long enough to read it (30% of the estimated reading time, 10 s – 2 min) | `app_id`, `content_type`, `content_name`, `engaged_seconds` |
+| `content_engagement` | the view ends (another page, tab or window closed), or the visitor leaves the browser tab | `app_id`, `content_type`, `content_name`, `engaged_seconds`, `percent_scrolled` (deepest point) |
+| `cv_download` | "Download PDF" in the CV | `ui_element`, `ui_area`, `app_id`, `content_type`, `content_name` |
+| `contact_click` | e-mail, LinkedIn or GitHub links, or "Copy e-mail" | `ui_element`, `ui_area`, `app_id`, `link_domain`, `content_type`, `content_name` |
 | `game_start` | first "Click to play" | `app_id` |
 | `game_stage_start` | a stage starts (including retries) | `game_stage`, `game_difficulty` |
 | `game_burnout` | Jessica burns out (game over) | `game_stage`, `game_difficulty` |
@@ -191,6 +196,14 @@ All of these are pushed to the `dataLayer` only after consent (`js/tracking.js` 
 | `game_complete` | the last stage is cleared (she got the job) | `game_stage` |
 | `game_quit` | the player quits to the title | `game_stage` |
 | `game_menu` | a game menu screen opens (Settings, Controls, Credits, Degree, Pause) | `game_screen` |
+
+**Reading and time (`js/engagement.js`).** The page itself never scrolls (every window has its own scroll area), so GA4's built-in scroll event can't measure this, and depth is measured inside each window instead.
+- `content_type` is article, project, dashboard, cv or about. Dashboards only get time, not depth (they're iframes).
+- Content that fits without scrolling counts as 100% (decided 1 s after it opens, once images have loaded).
+- **Time only counts** while the browser tab is visible, the window is the active one, the content is on screen (the selected browser tab) and the visitor did something in the last 60 s. Inside the game or a dashboard iframe, the visitor counts as active.
+- When the visitor leaves the browser tab, the time so far is sent and counting restarts, so one view can send several `content_engagement` / `app_engagement` events: in reports, **sum** `engaged_seconds`.
+- Clicks carry `content_type` / `content_name` of the article or project they happen in, so you can see what people click while reading.
+- To add a new reading view: `const stop = watchContent({ appId, type, name, scroller })`, and call `stop()` when the content is replaced (closing the window ends it automatically).
 
 **The `game_*` events** come from the game itself (`job-seek-game/src/systems/portfolioBridge.js`). The game has no analytics of its own and sets no cookies: when it runs inside the portfolio, it posts each milestone to the page. `js/apps/game.js` accepts only messages from the game's iframe and origin, validates the name and every parameter, and forwards them through `track()`, so they're also only sent after consent. Played on its own, or embedded by another site, the game sends nothing.
 
@@ -202,8 +215,10 @@ All of these are pushed to the `dataLayer` only after consent (`js/tracking.js` 
 - **Not double-counted:** desktop icons and explorer items aren't sent as `ui_click`, because `open_app` and `content_view` already cover them.
 
 **In GA4**, register the parameters so they show up in reports:
-- go to *Admin → Custom definitions → Create custom dimension*, scope **Event**, for: `app_id`, `source`, `ui_element`, `ui_type`, `ui_area`, `link_domain`, `content_type`, `content_name`, `game_stage`, `game_difficulty`, `game_grade`, `game_screen`; for `game_seconds`, create a custom **metric** (unit: seconds)
-- optionally, under *Admin → Key events*, mark `cv_download` and `contact_click` as key events
+- go to *Admin → Custom definitions → Create custom dimension*, scope **Event**, for: `app_id`, `source`, `ui_element`, `ui_type`, `ui_area`, `link_domain`, `content_type`, `content_name`, `percent_scrolled`, `game_stage`, `game_difficulty`, `game_grade`, `game_screen`; for `game_seconds` and `engaged_seconds`, create a custom **metric** (unit: seconds)
+- optionally, under *Admin → Key events*, mark `cv_download`, `contact_click` and `content_read` as key events
+- optionally, in *Admin → Data streams → Enhanced measurement*, turn **Scrolls** off: it measures the page, which never scrolls here
+- **Reports:** in *Explore → Free form*, rows `content_name`, columns `percent_scrolled`, values *Event count*, filtered on `content_scroll` gives a read-depth funnel per article; `content_engagement` with the *engaged_seconds* metric gives total and average time per page
 
 **In Google Analytics** (*Admin → Data collection and modification*), set:
 - **Data retention → 14 months**, matching the text shown to visitors

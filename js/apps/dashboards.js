@@ -5,6 +5,7 @@
 import { h, fetchJSON, externalLink, safeUrl, isPlaceholder, isPublishedDashboard } from '../utils.js';
 import { track } from '../analytics.js';
 import { createExplorer } from '../lib/explorer.js';
+import { watchContent } from '../engagement.js';
 
 const ROOT = 'C:\\Users\\Jessica\\Dashboards';
 
@@ -13,6 +14,7 @@ export async function open({ wm, app }) {
   // Unfinished entries are only visible in development.
   const items = (data.dashboards ?? []).filter((d) => !import.meta.env.PROD || isPublishedDashboard(d));
   const ex = createExplorer({ address: ROOT });
+  let stopWatch = null; // the dashboard being viewed
 
   ex.setPane([
     { title: 'About these', body: h('p', { class: 'ex-pane-text' }, data.intro ?? 'Interactive dashboards. Click one to open the live version.') },
@@ -24,6 +26,8 @@ export async function open({ wm, app }) {
     : h('span', { class: 'dash-thumb dash-thumb-empty', 'aria-hidden': 'true' }, d.tool));
 
   function showGallery() {
+    stopWatch?.();
+    stopWatch = null;
     ex.setBack(null);
     ex.setAddress(ROOT, 'assets/icons/folder.svg');
     ex.setContent(h('div', { class: 'dash-grid' }, items.map((d) => h('button', {
@@ -49,6 +53,9 @@ export async function open({ wm, app }) {
         ? h('iframe', { class: 'dash-frame', src: url, title: `${d.title} (${d.tool})`, loading: 'lazy', allowfullscreen: true })
         : h('p', { class: 'muted' }, 'Coming soon — this dashboard has not been published yet.')));
     ex.setStatus(d.title);
+    stopWatch?.();
+    // Time only: the dashboard lives in an iframe, so scroll depth means nothing here.
+    stopWatch = watchContent({ appId: app.id, type: 'dashboard', name: d.title, scroller: ex.main, scroll: false });
   }
 
   showGallery();

@@ -14,6 +14,7 @@
  */
 import { h, emit, fetchJSON, fetchText, formatDate, safeUrl, externalLink } from '../utils.js';
 import { track } from '../analytics.js';
+import { watchContent } from '../engagement.js';
 import { renderMarkdown } from '../lib/markdown.js';
 import { parseFrontmatter } from '../lib/frontmatter.js';
 
@@ -43,7 +44,7 @@ export async function open({ wm, app, openApp, profile, path }) {
 
   // A page is { type: 'newtab' } | { type: 'home' } | { type: 'tag', tag } | { type: 'search', q }
   //         | { type: 'article', id } | { type: 'missing', id }
-  // A tab is { id, history, index, title, loading, panel, tabEl, titleEl, faviconEl, loadSeq }
+  // A tab is { id, history, index, title, loading, panel, tabEl, titleEl, faviconEl, loadSeq, stopWatch }
   const tabs = [];
   let active = null;
   let nextTabId = 1;
@@ -176,6 +177,7 @@ export async function open({ wm, app, openApp, profile, path }) {
     if (i < 0) return;
     if (tabs.length === 1) { wm.close(app.id); return; }
     tabs.splice(i, 1);
+    tab.stopWatch?.();
     tab.tabEl.remove();
     tab.panel.remove();
     newTabBtn.disabled = false;
@@ -309,6 +311,9 @@ export async function open({ wm, app, openApp, profile, path }) {
 
   async function render(tab, p) {
     const seq = ++tab.loadSeq;
+    // Leaving the page ends its reading view (scroll depth and time on page).
+    tab.stopWatch?.();
+    tab.stopWatch = null;
     setLoading(tab, true);
     if (tab === active) syncChrome();
     if (p.type !== 'newtab') {
@@ -328,6 +333,13 @@ export async function open({ wm, app, openApp, profile, path }) {
     setLoading(tab, false);
     tab.panel.scrollTop = 0;
     if (tab === active && p.type === 'article') tab.panel.focus({ preventScroll: true });
+    const a = p.type === 'article' ? byId.get(p.id) : null;
+    if (a?.markdown) {
+      tab.stopWatch = watchContent({
+        appId: app.id, type: 'article', name: a.title, scroller: tab.panel,
+        isActive: () => tab === active && tabs.includes(tab),
+      });
+    }
   }
 
   function buildPage(tab, p) {

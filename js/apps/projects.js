@@ -6,6 +6,7 @@
 import { h, fetchJSON, formatDate, externalLink, safeUrl } from '../utils.js';
 import { track } from '../analytics.js';
 import { createExplorer, fileItem, group } from '../lib/explorer.js';
+import { watchContent } from '../engagement.js';
 
 const ROOT = 'C:\\Users\\Jessica\\Git';
 
@@ -15,6 +16,7 @@ export async function open({ wm, app, profile, openApp }) {
   const featured = repos.filter((r) => r.featured);
   const others = repos.filter((r) => !r.featured);
   const ex = createExplorer({ address: ROOT });
+  let stopWatch = null; // the repository being read
 
   ex.setPane([
     {
@@ -42,6 +44,8 @@ export async function open({ wm, app, profile, openApp }) {
   });
 
   function showList() {
+    stopWatch?.();
+    stopWatch = null;
     ex.setBack(null);
     ex.setAddress(ROOT, 'assets/icons/folder.svg');
     ex.setContent(
@@ -67,6 +71,8 @@ export async function open({ wm, app, profile, openApp }) {
         safeUrl(repo.homepage) && externalLink(repo.homepage, 'Live demo ↗', { class: 'btn' }))));
     ex.setStatus(repo.name);
     ex.main.focus({ preventScroll: true });
+    stopWatch?.();
+    stopWatch = watchContent({ appId: app.id, type: 'project', name: repo.name, scroller: ex.main });
   }
 
   showList();

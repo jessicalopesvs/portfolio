@@ -3,6 +3,7 @@
  * (all from data/profile.json), styled like a "System Properties" dialog.
  */
 import { h } from '../utils.js';
+import { watchContent } from '../engagement.js';
 
 export function open({ wm, app, profile, openApp }) {
   const photo = h('img', {
@@ -37,8 +38,11 @@ export function open({ wm, app, profile, openApp }) {
           h('dt', {}, 'Uptime'), h('dd', {}, 'Since the first “Hello, world”'))),
     ));
 
-  return wm.create({
+  const win = wm.create({
     id: app.id, appId: app.id, title: app.title, icon: app.icon, content,
     width: app.width ?? 640, height: app.height ?? 520,
   });
+  // Scroll depth and reading time; closing the window ends the view.
+  watchContent({ appId: app.id, type: 'about', name: 'About me', scroller: content });
+  return win;
 }

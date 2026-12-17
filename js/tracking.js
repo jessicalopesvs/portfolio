@@ -8,16 +8,18 @@
  *   data-track="off"                    → don't track this element
  *
  * Events and parameters (also listed in the README):
- *   ui_click        ui_element, ui_type, ui_area, app_id, link_domain
+ *   ui_click        ui_element, ui_type, ui_area, app_id, link_domain, content_type, content_name
  *   open_app        app_id, source
  *   close_app       app_id
  *   content_view    app_id, content_type, content_name
- *   cv_download     ui_element, ui_area, app_id
- *   contact_click   ui_element, ui_area, app_id, link_domain
+ *   cv_download     ui_element, ui_area, app_id, content_type, content_name
+ *   contact_click   ui_element, ui_area, app_id, link_domain, content_type, content_name
  *   game_start      app_id
+ * content_type / content_name: the article, project… the click happened in (see engagement.js).
  * Visible text is never sent if it looks like an e-mail address, and labels are capped at 80 chars.
  */
 import { track } from './analytics.js';
+import { contentFor } from './engagement.js';
 
 const AREAS = [
   ['.consent-backdrop', null], // never track the consent wizard itself
@@ -102,6 +104,7 @@ export function initInteractionTracking() {
       ui_area: area,
       app_id: appIdOf(el),
       link_domain: linkDomain(el),
+      ...contentFor(el),
     });
   }, true);
 

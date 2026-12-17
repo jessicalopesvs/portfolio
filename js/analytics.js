@@ -109,7 +109,7 @@ export function disableAnalytics(cfg) {
  */
 // GTM's data model keeps keys between pushes, so every event resets all known parameters.
 const PARAM_KEYS = ['app_id', 'source', 'ui_element', 'ui_type', 'ui_area', 'link_domain', 'content_type', 'content_name',
-  'game_stage', 'game_difficulty', 'game_grade', 'game_seconds', 'game_screen'];
+  'game_stage', 'game_difficulty', 'game_grade', 'game_seconds', 'game_screen', 'percent_scrolled', 'engaged_seconds'];
 
 export function track(name, params = {}) {
   if (loaded === 'gtm') {

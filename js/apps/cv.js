@@ -3,6 +3,7 @@
  * (from data/cv.json) plus a "Download PDF" button.
  */
 import { h, fetchJSON, externalLink, safeUrl, isPlaceholder } from '../utils.js';
+import { watchContent } from '../engagement.js';
 
 /** The URL if it serves a real PDF, otherwise null. Add assets/cv.pdf and the buttons appear. */
 async function pdfIfAvailable(url) {
@@ -76,13 +77,17 @@ export async function open({ wm, app, profile, openApp }) {
       h('p', {}, profile.languages.map((l) => `${l.name} (${l.level})`).join(' · '))),
   );
 
+  const scroller = h('div', { class: 'pad-scroll' }, page);
   const content = h('div', { class: 'pad' },
     toolbar, formatBar, ruler,
-    h('div', { class: 'pad-scroll' }, page),
+    scroller,
     h('div', { class: 'pad-status' }, cv.updated ? `Last updated ${cv.updated}` : 'Ready'));
 
-  return wm.create({
+  const win = wm.create({
     id: app.id, appId: app.id, title: `${app.title} - JessPad`, taskbarTitle: app.title,
     icon: app.icon, content, width: app.width ?? 760, height: app.height ?? 640,
   });
+  // Scroll depth and reading time; closing the window ends the view.
+  watchContent({ appId: app.id, type: 'cv', name: 'CV', scroller });
+  return win;
 }

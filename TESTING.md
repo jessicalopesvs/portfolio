@@ -75,6 +75,10 @@ Tip: to see the boot screen again, clear site data (or remove `jl-portfolio:visi
 - [ ] Esc closes the wizard without storing a choice (it shows again after reload).
 - [ ] GTM Preview, after Accept: clicking buttons fires `ui_click`; opening programs fires `open_app` with the right `source`; the CV PDF fires `cv_download`; contact links fire `contact_click`; opening an article, project or dashboard fires `content_view`; "Click to play" fires `game_start`; closing a window fires `close_app`. No event contains an e-mail address.
 - [ ] GTM Preview, with the game deployed with its portfolio bridge: starting a stage fires `game_stage_start`; burning out fires `game_burnout`; clearing a stage fires `game_stage_clear` with a grade; opening Settings or Controls in the game fires `game_menu`.
+- [ ] GTM Preview, reading: open a long article and scroll slowly, `content_scroll` fires once each at 25, 50, 75, 90 and 100 (scrolling back up and down again sends nothing new). After reaching the end and waiting, `content_read` fires once. A short article or About me fires 100% about 1 s after opening.
+- [ ] GTM Preview, time: going back to the article list, switching tabs to another article, or closing the window fires `content_engagement` with `engaged_seconds` and `percent_scrolled`; closing the window also fires `app_engagement`. Switching to another browser tab sends both right away.
+- [ ] Time doesn't count for an article in a background Jessysplorer tab, a minimized window, or after 60 s without touching the mouse or keyboard.
+- [ ] A button clicked inside an article or project sends `ui_click` with that `content_name`.
 - [ ] Increasing `consentVersion` makes the wizard show again for everyone.
 - [ ] Mobile: the wizard fits the screen and the buttons are easy to tap.
 - [ ] With `measurementId` still `G-REPLACE_ME`: no wizard, and Privacy settings says no tracking is used.

@@ -13,6 +13,7 @@ import { initWallpaper } from './wallpaper.js';
 import { readConsent, saveConsent, enableAnalytics, disableAnalytics, track, isAnalyticsConfigured } from './analytics.js';
 import { showConsentWizard } from './consent.js';
 import { initInteractionTracking, openSource } from './tracking.js';
+import { initEngagement } from './engagement.js';
 import { h, on, emit, fetchJSON, storage, isMobile, onMobileChange, reducedMotion, announce, safeUrl, isPlaceholder, isPublishedDashboard } from './utils.js';
 
 const VISITED_KEY = 'jl-portfolio:visited';
@@ -294,6 +295,7 @@ async function init() {
   // GDPR: ask before anything is measured (and before the game grabs keyboard focus).
   await initAnalytics();
   initInteractionTracking();
+  initEngagement(wm);
 
   const target = appFromHash();
   const { path } = readHash();
