@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T11:26:16.753Z",
+  "generatedAt": "2026-12-19T10:50:44.461Z",
   "user": "jessicalopesvs",
   "repos": [
     {
@@ -18,7 +18,7 @@
     },
     {
       "name": "portfolio",
-      "description": "",
+      "description": "An interactive portfolio that looks and behaves like a desktop from the early 2000s: blue taskbar, green start button, draggable windows, desktop icons, and at the centre the game “Help Jessica Get a Job” (Phaser 3 + Vite, pixel art), loaded from its own repository.",
       "languages": [
         "JavaScript",
         "CSS",
@@ -26,9 +26,9 @@
       ],
       "stars": 0,
       "url": "https://github.com/jessicalopesvs/portfolio",
-      "homepage": null,
+      "homepage": "jessicalopes.eu",
       "featured": true,
-      "updatedAt": "2026-12-17T13:24:40Z"
+      "updatedAt": "2026-12-18T11:26:17Z"
     },
     {
       "name": "dopaminus",
